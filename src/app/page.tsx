@@ -1,27 +1,61 @@
+
+"use client";
+
 import { Navbar } from "@/components/navbar";
 import { BalanceCard } from "@/components/dashboard/balance-card";
 import { ReferralCard } from "@/components/dashboard/referral-card";
 import { ActivationBanner } from "@/components/dashboard/activation-banner";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Landmark, ArrowRight } from "lucide-react";
-
-// Mock user data - in a real app this would come from a server component/auth
-const MOCK_USER = {
-  name: "Abebe Bekele",
-  balance: 1450,
-  totalEarned: 2200,
-  referralCount: 11,
-  referralCode: "ABEBE2024",
-  isActive: false,
-};
-
-// Mock admin config
-const MOCK_CONFIG = {
-  depositNumber: "0911223344",
-};
+import { Landmark, ArrowRight, Loader2 } from "lucide-react";
+import { useUser, useDoc, useMemoFirebase, useCollection } from "@/firebase";
+import { doc, collection, query, where, getFirestore } from "firebase/firestore";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 export default function Home() {
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+  
+  const userRef = useMemoFirebase(() => {
+    if (!user) return null;
+    const db = getFirestore();
+    return doc(db, "users", user.uid);
+  }, [user]);
+
+  const { data: userData, isLoading: isUserDataLoading } = useDoc(userRef);
+
+  const referralsQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    const db = getFirestore();
+    return query(collection(db, "referrals"), where("referrerId", "==", user.uid));
+  }, [user]);
+
+  const { data: referrals } = useCollection(referralsQuery);
+
+  const settingsRef = useMemoFirebase(() => {
+    const db = getFirestore();
+    return doc(db, "adminSettings", "global");
+  }, []);
+
+  const { data: settings } = useDoc(settingsRef);
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push("/login");
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading || isUserDataLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="size-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user || !userData) return null;
+
   return (
     <div className="min-h-screen pb-20 md:pb-0 md:pt-16">
       <Navbar />
@@ -29,17 +63,27 @@ export default function Home() {
       <main className="container mx-auto px-4 py-8 max-w-4xl">
         <header className="mb-8 flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-primary">Welcome, {MOCK_USER.name}</h1>
+            <h1 className="text-2xl font-bold text-primary">Welcome, {userData.username}</h1>
             <p className="text-muted-foreground">Manage your referrals and track your earnings.</p>
           </div>
         </header>
 
         <div className="grid gap-6">
-          <ActivationBanner depositNumber={MOCK_CONFIG.depositNumber} isActive={MOCK_USER.isActive} />
+          <ActivationBanner 
+            depositNumber={settings?.telebirrDepositNumber || "..."} 
+            isActive={userData.isAccountActivated} 
+            amount={settings?.activationDepositAmount || 300}
+          />
           
           <div className="grid md:grid-cols-2 gap-6">
-            <BalanceCard balance={MOCK_USER.balance} totalEarned={MOCK_USER.totalEarned} />
-            <ReferralCard referralCount={MOCK_USER.referralCount} referralCode={MOCK_USER.referralCode} />
+            <BalanceCard 
+              balance={userData.balance} 
+              totalEarned={userData.balance} // In this MVP, totalEarned is assumed to be the balance or can be derived from transactions
+            />
+            <ReferralCard 
+              referralCount={referrals?.length || 0} 
+              referralCode={user.uid.substring(0, 8).toUpperCase()} 
+            />
           </div>
 
           <section className="mt-4 space-y-4">

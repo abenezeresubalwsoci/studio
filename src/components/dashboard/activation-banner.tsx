@@ -9,9 +9,10 @@ import Link from "next/link";
 interface ActivationBannerProps {
   depositNumber: string;
   isActive: boolean;
+  amount?: number;
 }
 
-export function ActivationBanner({ depositNumber, isActive }: ActivationBannerProps) {
+export function ActivationBanner({ depositNumber, isActive, amount = 300 }: ActivationBannerProps) {
   if (isActive) return null;
 
   return (
@@ -20,7 +21,7 @@ export function ActivationBanner({ depositNumber, isActive }: ActivationBannerPr
       <AlertTitle className="font-bold text-accent">Account Activation Required</AlertTitle>
       <AlertDescription className="space-y-3 mt-2">
         <p className="text-sm">
-          To start withdrawing your earnings, you must activate your account with a one-time <strong>300 Birr</strong> deposit.
+          To start withdrawing your earnings, you must activate your account with a one-time <strong>{amount} Birr</strong> deposit.
         </p>
         <div className="rounded-md border border-accent/20 bg-background p-3 space-y-1">
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Payment Details</p>

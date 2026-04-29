@@ -23,7 +23,6 @@ function Dashboard({ user, userData, settings, referrals }: any) {
             <h1 className="text-4xl font-black text-primary font-headline tracking-tight">
               Dashboard Overview
             </h1>
-            <p className="text-muted-foreground text-lg">Welcome back, <span className="text-primary font-bold">{userData.username}</span>. Here is your current standing.</p>
           </div>
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-black border border-primary/20 shadow-sm">

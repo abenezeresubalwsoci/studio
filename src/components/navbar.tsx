@@ -1,13 +1,12 @@
-
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Landmark, User, ShieldCheck, LogOut } from "lucide-react";
+import { Home, Landmark, User, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
-export function Navbar({ isAdmin = false }: { isAdmin?: boolean }) {
+export function Navbar() {
   const pathname = usePathname();
 
   const navItems = [
@@ -15,10 +14,6 @@ export function Navbar({ isAdmin = false }: { isAdmin?: boolean }) {
     { label: "Withdrawals", href: "/withdrawals", icon: Landmark },
     { label: "Profile", href: "/profile", icon: User },
   ];
-
-  if (isAdmin) {
-    navItems.push({ label: "Admin", href: "/admin", icon: ShieldCheck });
-  }
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-card/80 backdrop-blur-md md:top-0 md:bottom-auto md:border-t-0 md:border-b">

@@ -1,4 +1,3 @@
-
 import { Navbar } from "@/components/navbar";
 import { BalanceCard } from "@/components/dashboard/balance-card";
 import { ReferralCard } from "@/components/dashboard/referral-card";
@@ -15,7 +14,6 @@ const MOCK_USER = {
   referralCount: 11,
   referralCode: "ABEBE2024",
   isActive: false,
-  isAdmin: true, // For demoing admin access
 };
 
 // Mock admin config
@@ -26,7 +24,7 @@ const MOCK_CONFIG = {
 export default function Home() {
   return (
     <div className="min-h-screen pb-20 md:pb-0 md:pt-16">
-      <Navbar isAdmin={MOCK_USER.isAdmin} />
+      <Navbar />
       
       <main className="container mx-auto px-4 py-8 max-w-4xl">
         <header className="mb-8 flex items-center justify-between">

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Navbar } from "@/components/navbar";
@@ -37,7 +36,7 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen pb-20 md:pb-0 md:pt-16">
-      <Navbar isAdmin={true} />
+      <Navbar />
       
       <main className="container mx-auto px-4 py-8 max-w-6xl space-y-8">
         <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">

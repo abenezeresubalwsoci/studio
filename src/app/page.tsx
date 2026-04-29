@@ -4,7 +4,6 @@
 import { Navbar } from "@/components/navbar";
 import { BalanceCard } from "@/components/dashboard/balance-card";
 import { ReferralCard } from "@/components/dashboard/referral-card";
-import { ActivationBanner } from "@/components/dashboard/activation-banner";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Landmark, ArrowRight, Loader2, Sparkles, TrendingUp, Users, ShieldCheck, Zap, Globe, MousePointer2 } from "lucide-react";
@@ -32,12 +31,6 @@ function Dashboard({ user, userData, settings, referrals }: any) {
         </header>
 
         <div className="space-y-8">
-          <ActivationBanner 
-            depositNumber={settings?.telebirrDepositNumber || "..."} 
-            isActive={userData.isAccountActivated} 
-            amount={settings?.activationDepositAmount || 300}
-          />
-          
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <BalanceCard 
               balance={userData.balance || 0} 

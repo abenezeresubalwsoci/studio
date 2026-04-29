@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -25,8 +26,8 @@ export function Navbar() {
   const isAdminPath = pathname.startsWith('/admin');
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 glass-card border-b-0 h-16">
-      <div className="container mx-auto flex h-full items-center justify-between px-4">
+    <nav className="fixed top-0 left-0 right-0 z-50 glass-card border-b-0 h-16 w-full">
+      <div className="w-full flex h-full items-center justify-between px-6">
         <Link href="/" className="flex items-center gap-2 group">
           <div className="size-9 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground font-black shadow-lg shadow-primary/25 transition-transform group-hover:scale-110">W</div>
           <span className="text-2xl font-black font-headline text-primary tracking-tighter">Wava</span>

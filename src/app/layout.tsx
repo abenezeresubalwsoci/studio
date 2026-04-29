@@ -1,5 +1,5 @@
 
-import type {Metadata} from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from "@/firebase";
@@ -7,6 +7,14 @@ import { FirebaseClientProvider } from "@/firebase";
 export const metadata: Metadata = {
   title: 'Wava - Referral Earnings Platform',
   description: 'Earn more through referrals with Wava.',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  themeColor: '#3b82f6',
 };
 
 export default function RootLayout({

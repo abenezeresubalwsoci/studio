@@ -14,7 +14,7 @@ import { useEffect } from "react";
 
 function Dashboard({ user, userData, settings, referrals }: any) {
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="container mx-auto px-4 py-8 max-w-7xl animate-in fade-in slide-in-from-bottom-4 duration-500">
       <header className="mb-8 flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-primary font-headline">Hello, {userData.username}</h1>
@@ -34,7 +34,7 @@ function Dashboard({ user, userData, settings, referrals }: any) {
           amount={settings?.activationDepositAmount || 300}
         />
         
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           <BalanceCard 
             balance={userData.balance || 0} 
             totalEarned={userData.balance || 0} 
@@ -43,6 +43,16 @@ function Dashboard({ user, userData, settings, referrals }: any) {
             referralCount={referrals?.length || 0} 
             referralCode={user.uid.substring(0, 8).toUpperCase()} 
           />
+          <div className="md:col-span-2 lg:col-span-1 p-6 rounded-2xl bg-primary text-primary-foreground shadow-lg flex flex-col justify-center">
+             <div className="flex items-center gap-3 mb-2">
+                <ShieldCheck className="size-6" />
+                <h3 className="font-bold text-lg">Secure Wallet</h3>
+             </div>
+             <p className="text-sm opacity-90">All transactions are encrypted and monitored 24/7 for your security.</p>
+             <Button variant="secondary" className="mt-4 w-fit rounded-full" asChild>
+                <Link href="/withdrawals">View Transactions</Link>
+             </Button>
+          </div>
         </div>
 
         <section className="mt-6">
@@ -50,34 +60,34 @@ function Dashboard({ user, userData, settings, referrals }: any) {
             <h2 className="text-xl font-bold font-headline">Platform Features</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-4 rounded-2xl bg-white border shadow-sm hover:shadow-md transition-shadow">
-              <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center mb-3">
-                <TrendingUp className="size-5 text-primary" />
+            <div className="p-6 rounded-2xl bg-white border shadow-sm hover:shadow-md transition-shadow">
+              <div className="size-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+                <TrendingUp className="size-6 text-primary" />
               </div>
-              <h3 className="font-bold mb-1">High Returns</h3>
-              <p className="text-xs text-muted-foreground">Earn up to 100 ETB for every active referral you bring.</p>
+              <h3 className="font-bold text-lg mb-2">High Returns</h3>
+              <p className="text-sm text-muted-foreground">Earn up to 100 ETB for every active referral you bring.</p>
             </div>
-            <div className="p-4 rounded-2xl bg-white border shadow-sm hover:shadow-md transition-shadow">
-              <div className="size-10 rounded-full bg-accent/10 flex items-center justify-center mb-3">
-                <Users className="size-5 text-accent" />
+            <div className="p-6 rounded-2xl bg-white border shadow-sm hover:shadow-md transition-shadow">
+              <div className="size-12 rounded-full bg-accent/10 flex items-center justify-center mb-4">
+                <Users className="size-6 text-accent" />
               </div>
-              <h3 className="font-bold mb-1">Growing Network</h3>
-              <p className="text-xs text-muted-foreground">Build your team and watch your passive income grow daily.</p>
+              <h3 className="font-bold text-lg mb-2">Growing Network</h3>
+              <p className="text-sm text-muted-foreground">Build your team and watch your passive income grow daily.</p>
             </div>
-            <div className="p-4 rounded-2xl bg-white border shadow-sm hover:shadow-md transition-shadow">
-              <div className="size-10 rounded-full bg-green-500/10 flex items-center justify-center mb-3">
-                <ShieldCheck className="size-5 text-green-600" />
+            <div className="p-6 rounded-2xl bg-white border shadow-sm hover:shadow-md transition-shadow">
+              <div className="size-12 rounded-full bg-green-500/10 flex items-center justify-center mb-4">
+                <ShieldCheck className="size-6 text-green-600" />
               </div>
-              <h3 className="font-bold mb-1">Instant Payouts</h3>
-              <p className="text-xs text-muted-foreground">Verified requests are processed directly to your Telebirr wallet.</p>
+              <h3 className="font-bold text-lg mb-2">Instant Payouts</h3>
+              <p className="text-sm text-muted-foreground">Verified requests are processed directly to your Telebirr wallet.</p>
             </div>
           </div>
         </section>
 
         <section className="mt-4 space-y-4">
           <h2 className="text-xl font-bold font-headline">Quick Actions</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Button size="lg" className="h-24 flex-col items-start gap-1 bg-white hover:bg-primary/5 text-primary border border-primary/20 shadow-sm rounded-2xl" asChild>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Button size="lg" className="h-28 flex-col items-start gap-1 bg-white hover:bg-primary/5 text-primary border border-primary/20 shadow-sm rounded-2xl" asChild>
               <Link href="/withdrawals">
                 <div className="flex items-center justify-between w-full">
                   <span className="text-lg font-bold">Withdraw Funds</span>
@@ -86,14 +96,30 @@ function Dashboard({ user, userData, settings, referrals }: any) {
                 <span className="text-xs font-normal text-muted-foreground">Transfer earnings to your wallet</span>
               </Link>
             </Button>
-            <Button size="lg" className="h-24 flex-col items-start gap-1 bg-white hover:bg-accent/5 text-accent border border-accent/20 shadow-sm rounded-2xl" asChild>
+            <Button size="lg" className="h-28 flex-col items-start gap-1 bg-white hover:bg-accent/5 text-accent border border-accent/20 shadow-sm rounded-2xl" asChild>
               <Link href="/profile">
                 <div className="flex items-center justify-between w-full">
-                  <span className="text-lg font-bold">Settings</span>
+                  <span className="text-lg font-bold">Account Settings</span>
                   <ArrowRight className="size-6 text-accent" />
                 </div>
-                <span className="text-xs font-normal text-muted-foreground">Update your profile information</span>
+                <span className="text-xs font-normal text-muted-foreground">Update your personal information</span>
               </Link>
+            </Button>
+            <Button size="lg" variant="outline" className="h-28 flex-col items-start gap-1 rounded-2xl border-dashed" asChild>
+               <Link href="/referrals">
+                 <div className="flex items-center justify-between w-full">
+                   <span className="text-lg font-bold">My Referrals</span>
+                   <Users className="size-6" />
+                 </div>
+                 <span className="text-xs font-normal text-muted-foreground">See who you've invited</span>
+               </Link>
+            </Button>
+            <Button size="lg" variant="outline" className="h-28 flex-col items-start gap-1 rounded-2xl border-dashed">
+               <div className="flex items-center justify-between w-full">
+                 <span className="text-lg font-bold">Help Center</span>
+                 <Sparkles className="size-6" />
+               </div>
+               <span className="text-xs font-normal text-muted-foreground">Get support and view FAQs</span>
             </Button>
           </div>
         </section>
@@ -104,41 +130,41 @@ function Dashboard({ user, userData, settings, referrals }: any) {
 
 function LandingPage() {
   return (
-    <div className="min-h-screen hero-gradient">
-      <div className="container mx-auto px-4 py-20 text-center max-w-4xl space-y-12">
+    <div className="min-h-screen hero-gradient flex items-center justify-center py-20">
+      <div className="container mx-auto px-4 text-center max-w-6xl space-y-12">
         <div className="space-y-6">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-semibold border border-primary/20 mb-4 animate-bounce">
             <Sparkles className="size-4" /> Trusted by 10,000+ Users
           </div>
-          <h1 className="text-5xl md:text-7xl font-black tracking-tighter text-primary font-headline leading-tight">
+          <h1 className="text-5xl md:text-8xl font-black tracking-tighter text-primary font-headline leading-tight">
             Earn Money with <br/><span className="text-accent">Wava Referral</span>
           </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-            The simplest way to grow your income. Refer friends, build your network, and withdraw directly to your Telebirr account.
+          <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+            The simplest way to grow your income. Refer friends, build your network, and withdraw directly to your Telebirr account with instant verification.
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Button size="lg" className="h-14 px-8 rounded-full text-lg font-bold shadow-lg shadow-primary/25 w-full sm:w-auto" asChild>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
+          <Button size="lg" className="h-16 px-10 rounded-full text-xl font-bold shadow-xl shadow-primary/25 w-full sm:w-auto" asChild>
             <Link href="/register">Get Started Now</Link>
           </Button>
-          <Button variant="outline" size="lg" className="h-14 px-8 rounded-full text-lg font-bold bg-white/50 w-full sm:w-auto" asChild>
+          <Button variant="outline" size="lg" className="h-16 px-10 rounded-full text-xl font-bold bg-white/50 backdrop-blur-sm w-full sm:w-auto" asChild>
             <Link href="/login">Sign In</Link>
           </Button>
         </div>
 
-        <div className="grid sm:grid-cols-3 gap-8 pt-12">
-          <div className="space-y-2">
-            <div className="text-4xl font-black text-primary font-headline">100 ETB</div>
-            <p className="text-sm font-medium text-muted-foreground uppercase tracking-widest">Per Active Referral</p>
+        <div className="grid sm:grid-cols-3 gap-12 pt-16">
+          <div className="space-y-2 p-8 rounded-3xl bg-white/30 backdrop-blur-md border border-white/20">
+            <div className="text-5xl font-black text-primary font-headline">100 ETB</div>
+            <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">Per Active Referral</p>
           </div>
-          <div className="space-y-2">
-            <div className="text-4xl font-black text-primary font-headline">24/7</div>
-            <p className="text-sm font-medium text-muted-foreground uppercase tracking-widest">Withdrawal Access</p>
+          <div className="space-y-2 p-8 rounded-3xl bg-white/30 backdrop-blur-md border border-white/20">
+            <div className="text-5xl font-black text-primary font-headline">24/7</div>
+            <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">Withdrawal Access</p>
           </div>
-          <div className="space-y-2">
-            <div className="text-4xl font-black text-primary font-headline">0.1s</div>
-            <p className="text-sm font-medium text-muted-foreground uppercase tracking-widest">Real-time Tracking</p>
+          <div className="space-y-2 p-8 rounded-3xl bg-white/30 backdrop-blur-md border border-white/20">
+            <div className="text-5xl font-black text-primary font-headline">0.1s</div>
+            <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">Real-time Tracking</p>
           </div>
         </div>
       </div>
@@ -183,7 +209,7 @@ export default function Home() {
   return (
     <div className="min-h-screen pb-20 md:pb-0 md:pt-16 bg-background">
       <Navbar />
-      <main>
+      <main className="w-full">
         {user && userData ? (
           <Dashboard 
             user={user} 

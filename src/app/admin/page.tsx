@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Navbar } from "@/components/navbar";
@@ -8,9 +9,10 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Landmark, Settings, Search, Edit2 } from "lucide-react";
-import { useState } from "react";
+import { Users, Landmark, Settings, Search, Edit2, LogOut } from "lucide-react";
+import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
 
 const MOCK_USERS = [
   { id: 1, name: "Abebe Bekele", phone: "0911223344", balance: 1450, isActive: false },
@@ -25,7 +27,19 @@ const MOCK_PENDING_WITHDRAWALS = [
 
 export default function AdminPage() {
   const { toast } = useToast();
+  const router = useRouter();
   const [depositNum, setDepositNum] = useState("0911223344");
+  const [isAuthorized, setIsAuthorized] = useState(false);
+
+  useEffect(() => {
+    // Basic persistent check for the prototype
+    const auth = localStorage.getItem("wava_admin_auth");
+    if (auth !== "true") {
+      router.push("/admin/login");
+    } else {
+      setIsAuthorized(true);
+    }
+  }, [router]);
 
   const handleUpdateConfig = () => {
     toast({
@@ -33,6 +47,13 @@ export default function AdminPage() {
       description: "Deposit number has been successfully updated.",
     });
   };
+
+  const handleLogout = () => {
+    localStorage.removeItem("wava_admin_auth");
+    router.push("/admin/login");
+  };
+
+  if (!isAuthorized) return null;
 
   return (
     <div className="min-h-screen pb-20 md:pb-0 md:pt-16">
@@ -44,11 +65,14 @@ export default function AdminPage() {
             <h1 className="text-2xl font-bold text-primary">Admin Control Panel</h1>
             <p className="text-muted-foreground">Manage platform users, finances and settings</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <Input placeholder="Search users..." className="pl-9 w-64" />
+              <Input placeholder="Search users..." className="pl-9 w-64 bg-white" />
             </div>
+            <Button variant="outline" size="sm" onClick={handleLogout} className="gap-2">
+              <LogOut className="size-4" /> Exit Admin
+            </Button>
           </div>
         </header>
 

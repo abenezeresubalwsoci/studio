@@ -9,30 +9,21 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Landmark, Settings, Search, Edit2, LogOut } from "lucide-react";
+import { Users, Landmark, Settings, Search, Edit2, LogOut, Loader2, CheckCircle, XCircle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
-
-const MOCK_USERS = [
-  { id: 1, name: "Abebe Bekele", phone: "0911223344", balance: 1450, isActive: false },
-  { id: 2, name: "Sara Hagos", phone: "0912334455", balance: 3200, isActive: true },
-  { id: 3, name: "Kebede Alemu", phone: "0913445566", balance: 0, isActive: true },
-];
-
-const MOCK_PENDING_WITHDRAWALS = [
-  { id: "W101", user: "Abebe Bekele", amount: 500, date: "2024-03-24" },
-  { id: "W102", user: "Sara Hagos", amount: 1200, date: "2024-03-25" },
-];
+import { useCollection, useMemoFirebase, updateDocumentNonBlocking } from "@/firebase";
+import { collection, getFirestore, query, orderBy, doc } from "firebase/firestore";
 
 export default function AdminPage() {
   const { toast } = useToast();
   const router = useRouter();
-  const [depositNum, setDepositNum] = useState("0911223344");
   const [isAuthorized, setIsAuthorized] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
+  // Authorization check
   useEffect(() => {
-    // Basic persistent check for the prototype
     const auth = localStorage.getItem("wava_admin_auth");
     if (auth !== "true") {
       router.push("/admin/login");
@@ -41,6 +32,23 @@ export default function AdminPage() {
     }
   }, [router]);
 
+  // Real-time Users Collection
+  const usersQuery = useMemoFirebase(() => {
+    const db = getFirestore();
+    return query(collection(db, "users"), orderBy("createdAt", "desc"));
+  }, []);
+  const { data: users, isLoading: isLoadingUsers } = useCollection(usersQuery);
+
+  // Real-time Withdrawals Collection
+  const withdrawalsQuery = useMemoFirebase(() => {
+    const db = getFirestore();
+    return query(collection(db, "withdrawalRequests"), orderBy("requestDate", "desc"));
+  }, []);
+  const { data: withdrawals, isLoading: isLoadingWithdrawals } = useCollection(withdrawalsQuery);
+
+  // Settings
+  const [depositNum, setDepositNum] = useState("0911223344");
+
   const handleUpdateConfig = () => {
     toast({
       title: "Config Updated",
@@ -48,10 +56,35 @@ export default function AdminPage() {
     });
   };
 
+  const toggleUserActivation = (userId: string, currentStatus: boolean) => {
+    const db = getFirestore();
+    const userRef = doc(db, "users", userId);
+    updateDocumentNonBlocking(userRef, { isAccountActivated: !currentStatus });
+    toast({
+      title: "User Updated",
+      description: `Account ${!currentStatus ? 'activated' : 'deactivated'} successfully.`,
+    });
+  };
+
+  const approveWithdrawal = (requestId: string) => {
+    const db = getFirestore();
+    const requestRef = doc(db, "withdrawalRequests", requestId);
+    updateDocumentNonBlocking(requestRef, { status: "completed", processedDate: new Date().toISOString() });
+    toast({
+      title: "Withdrawal Approved",
+      description: "Payout status marked as completed.",
+    });
+  };
+
   const handleLogout = () => {
     localStorage.removeItem("wava_admin_auth");
     router.push("/admin/login");
   };
+
+  const filteredUsers = users?.filter(u => 
+    u.username?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    u.email?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   if (!isAuthorized) return null;
 
@@ -68,7 +101,12 @@ export default function AdminPage() {
           <div className="flex items-center gap-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <Input placeholder="Search users..." className="pl-9 w-64 bg-white" />
+              <Input 
+                placeholder="Search users..." 
+                className="pl-9 w-64 bg-white" 
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
             </div>
             <Button variant="outline" size="sm" onClick={handleLogout} className="gap-2">
               <LogOut className="size-4" /> Exit Admin
@@ -93,40 +131,54 @@ export default function AdminPage() {
             <Card className="border-none shadow-md">
               <CardHeader>
                 <CardTitle>User Directory</CardTitle>
-                <CardDescription>Adjust balances and activate accounts manually</CardDescription>
+                <CardDescription>Manage user accounts and view balances</CardDescription>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>User</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Balance</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {MOCK_USERS.map((user) => (
-                      <TableRow key={user.id}>
-                        <TableCell>
-                          <div className="font-medium">{user.name}</div>
-                          <div className="text-xs text-muted-foreground">{user.phone}</div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={user.isActive ? "default" : "secondary"}>
-                            {user.isActive ? "Active" : "Inactive"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="font-bold">{user.balance} ETB</TableCell>
-                        <TableCell className="text-right">
-                          <Button variant="ghost" size="sm" className="h-8 gap-1">
-                            <Edit2 className="size-3" /> Manage
-                          </Button>
-                        </TableCell>
+                {isLoadingUsers ? (
+                  <div className="py-10 flex justify-center"><Loader2 className="animate-spin text-primary" /></div>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>User Details</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Balance</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredUsers?.map((user) => (
+                        <TableRow key={user.id}>
+                          <TableCell>
+                            <div className="font-medium">{user.username}</div>
+                            <div className="text-xs text-muted-foreground">{user.email}</div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={user.isAccountActivated ? "default" : "secondary"} className="cursor-pointer" onClick={() => toggleUserActivation(user.id, user.isAccountActivated)}>
+                              {user.isAccountActivated ? "Active" : "Inactive"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="font-bold">{(user.balance || 0).toLocaleString()} ETB</TableCell>
+                          <TableCell className="text-right">
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className={user.isAccountActivated ? "text-destructive" : "text-primary"}
+                              onClick={() => toggleUserActivation(user.id, user.isAccountActivated)}
+                            >
+                              {user.isAccountActivated ? "Deactivate" : "Activate"}
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                      {filteredUsers?.length === 0 && (
+                        <TableRow>
+                          <TableCell colSpan={4} className="text-center py-10 text-muted-foreground">No users found</TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -134,32 +186,55 @@ export default function AdminPage() {
           <TabsContent value="withdrawals">
             <Card className="border-none shadow-md">
               <CardHeader>
-                <CardTitle>Pending Withdrawals</CardTitle>
-                <CardDescription>Review and approve payout requests</CardDescription>
+                <CardTitle>Withdrawal Requests</CardTitle>
+                <CardDescription>Review and process pending payout requests</CardDescription>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>User</TableHead>
-                      <TableHead>Amount</TableHead>
-                      <TableHead>Date</TableHead>
-                      <TableHead className="text-right">Action</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {MOCK_PENDING_WITHDRAWALS.map((tx) => (
-                      <TableRow key={tx.id}>
-                        <TableCell className="font-medium">{tx.user}</TableCell>
-                        <TableCell className="font-bold text-accent">{tx.amount} ETB</TableCell>
-                        <TableCell className="text-sm">{tx.date}</TableCell>
-                        <TableCell className="text-right">
-                          <Button size="sm" className="bg-primary hover:bg-primary/90 h-8">Approve</Button>
-                        </TableCell>
+                {isLoadingWithdrawals ? (
+                  <div className="py-10 flex justify-center"><Loader2 className="animate-spin text-primary" /></div>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Request ID</TableHead>
+                        <TableHead>User ID</TableHead>
+                        <TableHead>Amount</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Action</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {withdrawals?.map((tx) => (
+                        <TableRow key={tx.id}>
+                          <TableCell className="font-mono text-xs">{tx.id.substring(0, 8)}</TableCell>
+                          <TableCell className="text-xs">{tx.userId}</TableCell>
+                          <TableCell className="font-bold text-accent">{tx.amount} ETB</TableCell>
+                          <TableCell>
+                            <Badge variant={tx.status === "completed" ? "default" : "secondary"}>
+                              {tx.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {tx.status === "pending" && (
+                              <Button 
+                                size="sm" 
+                                className="bg-primary hover:bg-primary/90 h-8"
+                                onClick={() => approveWithdrawal(tx.id)}
+                              >
+                                Approve
+                              </Button>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                      {withdrawals?.length === 0 && (
+                        <TableRow>
+                          <TableCell colSpan={5} className="text-center py-10 text-muted-foreground">No withdrawal requests found</TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -194,16 +269,16 @@ export default function AdminPage() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="flex justify-between items-center py-2 border-b">
-                    <span className="text-muted-foreground">Total Users</span>
-                    <span className="font-bold">1,248</span>
+                    <span className="text-muted-foreground">Total Registered Users</span>
+                    <span className="font-bold">{users?.length || 0}</span>
                   </div>
                   <div className="flex justify-between items-center py-2 border-b">
-                    <span className="text-muted-foreground">Total Payouts</span>
-                    <span className="font-bold">45,200 ETB</span>
+                    <span className="text-muted-foreground">Active Accounts</span>
+                    <span className="font-bold">{users?.filter(u => u.isAccountActivated).length || 0}</span>
                   </div>
                   <div className="flex justify-between items-center py-2">
-                    <span className="text-muted-foreground">Active Referrals</span>
-                    <span className="font-bold">892</span>
+                    <span className="text-muted-foreground">Pending Withdrawals</span>
+                    <span className="font-bold">{withdrawals?.filter(w => w.status === 'pending').length || 0}</span>
                   </div>
                 </CardContent>
               </Card>

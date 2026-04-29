@@ -1,0 +1,17 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "Financial prosperity and growth background",
+      "imageUrl": "https://picsum.photos/seed/wava1/1200/800",
+      "imageHint": "financial growth"
+    },
+    {
+      "id": "referral",
+      "description": "People connecting and sharing information",
+      "imageUrl": "https://picsum.photos/seed/wava2/600/400",
+      "imageHint": "referral networking"
+    }
+  ]
+}

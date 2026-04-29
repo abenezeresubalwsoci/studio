@@ -23,7 +23,7 @@ function Dashboard({ user, userData, settings, referrals }: any) {
         </div>
         <div className="hidden sm:block">
           <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
-            <協助 className="size-3" /> <Sparkles className="size-3" /> PREMIER ACCOUNT
+            <ShieldCheck className="size-3" /> <Sparkles className="size-3" /> PREMIER ACCOUNT
           </div>
         </div>
       </header>

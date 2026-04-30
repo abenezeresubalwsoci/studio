@@ -2,12 +2,12 @@
 "use client";
 
 import { Navbar } from "@/components/navbar";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, Mail, ShieldCheck, LogOut, Loader2, Hash } from "lucide-react";
+import { User, Mail, ShieldCheck, LogOut, Loader2, Hash, AlertCircle } from "lucide-react";
 import { useUser, useDoc, useMemoFirebase, updateDocumentNonBlocking, useAuth } from "@/firebase";
 import { getFirestore, doc } from "firebase/firestore";
 import { useState, useEffect } from "react";
@@ -26,7 +26,7 @@ export default function ProfilePage() {
     if (!user) return null;
     const db = getFirestore();
     return doc(db, "users", user.uid);
-  }, [user]);
+  }, [user?.uid]);
 
   const { data: userData, isLoading: isUserDataLoading } = useDoc(userRef);
 
@@ -56,21 +56,44 @@ export default function ProfilePage() {
     router.push("/login");
   };
 
-  if (isUserLoading || isUserDataLoading) {
+  if (isUserLoading || (user && isUserDataLoading)) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="size-8 animate-spin text-primary" />
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="size-12 animate-spin text-primary" />
+          <p className="text-xs font-black uppercase tracking-[0.2em] text-primary/40">Synchronizing Identity...</p>
+        </div>
       </div>
     );
   }
 
-  if (!user || !userData) return null;
+  if (!user) return null;
+
+  if (!userData) {
+    return (
+      <div className="min-h-screen bg-background pt-24">
+        <Navbar />
+        <main className="max-w-xl mx-auto px-4 flex flex-col items-center justify-center min-h-[60vh] text-center space-y-6">
+          <div className="size-20 rounded-3xl bg-destructive/10 flex items-center justify-center text-destructive">
+            <AlertCircle className="size-10" />
+          </div>
+          <div className="space-y-2">
+            <h1 className="text-3xl font-black uppercase italic tracking-tighter">Profile Not Found</h1>
+            <p className="text-muted-foreground font-medium">We couldn't synchronize your network identity. This might happen if your account setup is incomplete.</p>
+          </div>
+          <Button variant="outline" onClick={handleLogout} className="rounded-xl font-black uppercase px-8">
+            Return to Login
+          </Button>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background pt-24 pb-32">
       <Navbar />
       
-      <main className="max-w-xl mx-auto px-4 space-y-8">
+      <main className="max-w-xl mx-auto px-4 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
         <header className="text-center space-y-2">
           <h1 className="text-4xl font-black text-primary font-headline uppercase italic tracking-tighter">IDENTITY</h1>
           <p className="text-muted-foreground text-sm font-bold uppercase tracking-widest">Manage your network profile</p>

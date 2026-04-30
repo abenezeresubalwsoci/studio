@@ -30,7 +30,7 @@ function Dashboard({ user, userData, settings, referrals }: any) {
           </div>
         </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
           <BalanceCard 
             balance={userData.balance || 0} 
             totalEarned={userData.balance || 0} 
@@ -39,18 +39,6 @@ function Dashboard({ user, userData, settings, referrals }: any) {
             referralCount={referrals?.length || 0} 
             referralCode={user.uid.substring(0, 8).toUpperCase()} 
           />
-          <div className="p-12 rounded-[50px] bg-accent text-white shadow-2xl shadow-accent/30 flex flex-col justify-between group hover:scale-[1.03] transition-all duration-500 border-4 border-white/20">
-             <div>
-                <div className="flex items-center gap-4 mb-6">
-                  <Zap className="size-10 fill-white animate-pulse" />
-                  <h3 className="font-black text-3xl uppercase tracking-tighter italic">Accelerator</h3>
-                </div>
-                <p className="text-xl opacity-90 leading-snug font-medium">Unlock 2x commission rates and exclusive network access.</p>
-             </div>
-             <Button variant="secondary" className="mt-10 w-full rounded-[30px] h-20 font-black text-2xl shadow-2xl uppercase tracking-widest bg-white text-accent hover:bg-white/90" asChild>
-                <Link href="/profile">ACTIVATE NOW</Link>
-             </Button>
-          </div>
         </div>
 
         <section className="space-y-12">

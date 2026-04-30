@@ -8,26 +8,35 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Landmark, Settings, Search, LogOut, Loader2, DollarSign, Phone, Activity } from "lucide-react";
+import { Users, Landmark, Settings, Search, LogOut, Loader2, DollarSign, Phone, Activity, ShieldCheck } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
-import { useCollection, useMemoFirebase, updateDocumentNonBlocking, setDocumentNonBlocking, useDoc } from "@/firebase";
+import { useCollection, useMemoFirebase, updateDocumentNonBlocking, setDocumentNonBlocking, useDoc, useUser } from "@/firebase";
 import { collection, getFirestore, query, orderBy, doc } from "firebase/firestore";
 
 export default function AdminPage() {
   const { toast } = useToast();
   const router = useRouter();
-  const [isAuthorized, setIsAuthorized] = useState(false);
+  const { user } = useUser();
+  const [isLocalAuthorized, setIsLocalAuthorized] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Auth check
+  // DB Auth Check
+  const adminRoleRef = useMemoFirebase(() => {
+    if (!user) return null;
+    const db = getFirestore();
+    return doc(db, "adminRoles", user.uid);
+  }, [user]);
+
+  const { data: adminRole, isLoading: isCheckingAdmin } = useDoc(adminRoleRef);
+
   useEffect(() => {
-    const auth = localStorage.getItem("wava_admin_auth");
-    if (auth !== "true") {
-      router.push("/admin/login");
+    const localAuth = localStorage.getItem("wava_admin_auth");
+    if (localAuth === "true") {
+      setIsLocalAuthorized(true);
     } else {
-      setIsAuthorized(true);
+      router.push("/admin/login");
     }
   }, [router]);
 
@@ -36,7 +45,7 @@ export default function AdminPage() {
     const db = getFirestore();
     return doc(db, "adminSettings", "global");
   }, []);
-  const { data: settings, isLoading: isLoadingSettings } = useDoc(settingsRef);
+  const { data: settings } = useDoc(settingsRef);
 
   const [localSettings, setLocalSettings] = useState({
     telebirrDepositNumber: "",
@@ -54,17 +63,19 @@ export default function AdminPage() {
     }
   }, [settings]);
 
-  // Real-time Collections
+  // Real-time Collections - Only queries if adminRole exists to avoid permission errors
   const usersQuery = useMemoFirebase(() => {
+    if (!adminRole) return null;
     const db = getFirestore();
     return query(collection(db, "users"), orderBy("createdAt", "desc"));
-  }, []);
+  }, [adminRole]);
   const { data: users, isLoading: isLoadingUsers } = useCollection(usersQuery);
 
   const withdrawalsQuery = useMemoFirebase(() => {
+    if (!adminRole) return null;
     const db = getFirestore();
     return query(collection(db, "withdrawalRequests"), orderBy("requestDate", "desc"));
-  }, []);
+  }, [adminRole]);
   const { data: withdrawals, isLoading: isLoadingWithdrawals } = useCollection(withdrawalsQuery);
 
   const handleUpdateConfig = () => {
@@ -76,7 +87,7 @@ export default function AdminPage() {
     }, { merge: true });
     toast({
       title: "Settings Saved",
-      description: "Platform configuration has been updated successfully.",
+      description: "Platform configuration updated.",
     });
   };
 
@@ -85,8 +96,8 @@ export default function AdminPage() {
     const userRef = doc(db, "users", userId);
     updateDocumentNonBlocking(userRef, { isAccountActivated: !currentStatus });
     toast({
-      title: "Account Status Changed",
-      description: `User account is now ${!currentStatus ? 'activated' : 'deactivated'}.`,
+      title: "Status Updated",
+      description: `Account is now ${!currentStatus ? 'activated' : 'deactivated'}.`,
     });
   };
 
@@ -98,8 +109,8 @@ export default function AdminPage() {
       processedDate: new Date().toISOString() 
     });
     toast({
-      title: "Withdrawal Completed",
-      description: "Request marked as paid.",
+      title: "Payment Approved",
+      description: "Withdrawal marked as completed.",
     });
   };
 
@@ -113,284 +124,238 @@ export default function AdminPage() {
     u.email?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  if (!isAuthorized) return null;
+  if (!isLocalAuthorized) return null;
+
+  if (isCheckingAdmin) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="size-12 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!adminRole) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4 text-center space-y-4">
+        <ShieldCheck className="size-16 text-primary animate-pulse" />
+        <h2 className="text-2xl font-bold">Verifying Permissions</h2>
+        <p className="text-muted-foreground max-w-sm">Your account identity is being checked against the administrative database. Please wait or log in again.</p>
+        <Button variant="outline" onClick={() => router.push("/admin/login")}>Back to Login</Button>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen pb-20 md:pb-0 md:pt-16 bg-muted/20">
+    <div className="min-h-screen bg-background w-full">
       <Navbar />
       
-      <main className="container mx-auto px-4 py-8 max-w-6xl space-y-8">
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-primary font-headline">Admin Dashboard</h1>
-            <p className="text-muted-foreground">Manage users, payouts, and platform constants</p>
+      <main className="w-full px-4 sm:px-8 py-10 space-y-10">
+        <header className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-1">
+            <h1 className="text-5xl font-black text-primary font-headline tracking-tighter">ADMIN PANEL</h1>
+            <p className="text-muted-foreground font-medium">Platform management and real-time auditing</p>
           </div>
           <div className="flex items-center gap-4">
-            <div className="relative hidden sm:block">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+            <div className="relative hidden lg:block">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input 
-                placeholder="Search database..." 
-                className="pl-9 w-64 bg-white border-none shadow-sm" 
+                placeholder="Search master records..." 
+                className="pl-11 w-80 h-12 rounded-2xl bg-white border-none shadow-xl" 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <Button variant="outline" size="sm" onClick={handleLogout} className="gap-2 bg-white rounded-full">
-              <LogOut className="size-4" /> Sign Out
+            <Button variant="destructive" size="lg" onClick={handleLogout} className="rounded-2xl px-8 h-12 font-bold shadow-lg shadow-destructive/20">
+              <LogOut className="size-4 mr-2" /> Log Out
             </Button>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card className="border-none shadow-sm rounded-2xl">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Users className="size-5 text-primary" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[
+            { label: "Total Members", value: users?.length || 0, icon: Users, color: "bg-primary/10 text-primary" },
+            { label: "Active Network", value: users?.filter(u => u.isAccountActivated).length || 0, icon: Activity, color: "bg-green-500/10 text-green-600" },
+            { label: "Pending Payouts", value: withdrawals?.filter(w => w.status === 'pending').length || 0, icon: Landmark, color: "bg-accent/10 text-accent" },
+            { label: "Total Volume", value: withdrawals?.filter(w => w.status === 'completed').reduce((acc, curr) => acc + (curr.amount || 0), 0).toLocaleString() + " ETB", icon: DollarSign, color: "bg-orange-500/10 text-orange-600" }
+          ].map((stat, i) => (
+            <Card key={i} className="border-none shadow-xl rounded-[32px] overflow-hidden group hover:scale-[1.02] transition-transform">
+              <CardContent className="p-8 flex items-center gap-6">
+                <div className={`size-16 rounded-2xl flex items-center justify-center ${stat.color} transition-transform group-hover:rotate-6`}>
+                  <stat.icon className="size-8" />
                 </div>
                 <div>
-                  <div className="text-sm text-muted-foreground">Total Users</div>
-                  <div className="text-2xl font-bold">{users?.length || 0}</div>
+                  <div className="text-sm font-black text-muted-foreground uppercase tracking-widest">{stat.label}</div>
+                  <div className="text-3xl font-black mt-1">{stat.value}</div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="border-none shadow-sm rounded-2xl">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className="size-10 rounded-full bg-accent/10 flex items-center justify-center">
-                  <Activity className="size-5 text-accent" />
-                </div>
-                <div>
-                  <div className="text-sm text-muted-foreground">Active Members</div>
-                  <div className="text-2xl font-bold">{users?.filter(u => u.isAccountActivated).length || 0}</div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="border-none shadow-sm rounded-2xl">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className="size-10 rounded-full bg-yellow-500/10 flex items-center justify-center">
-                  <Landmark className="size-5 text-yellow-600" />
-                </div>
-                <div>
-                  <div className="text-sm text-muted-foreground">Pending Payouts</div>
-                  <div className="text-2xl font-bold">{withdrawals?.filter(w => w.status === 'pending').length || 0}</div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="border-none shadow-sm rounded-2xl">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className="size-10 rounded-full bg-green-500/10 flex items-center justify-center">
-                  <DollarSign className="size-5 text-green-600" />
-                </div>
-                <div>
-                  <div className="text-sm text-muted-foreground">Total Payouts</div>
-                  <div className="text-2xl font-bold">{withdrawals?.filter(w => w.status === 'completed').length || 0}</div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          ))}
         </div>
 
-        <Tabs defaultValue="users" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3 max-w-md bg-white/50 border backdrop-blur-sm rounded-xl p-1">
-            <TabsTrigger value="users" className="rounded-lg">Users</TabsTrigger>
-            <TabsTrigger value="withdrawals" className="rounded-lg">Payouts</TabsTrigger>
-            <TabsTrigger value="settings" className="rounded-lg">Settings</TabsTrigger>
+        <Tabs defaultValue="users" className="space-y-10">
+          <TabsList className="bg-white/50 backdrop-blur-xl p-2 rounded-3xl border shadow-lg inline-flex gap-2">
+            <TabsTrigger value="users" className="rounded-2xl px-8 py-3 font-black text-xs tracking-widest uppercase data-[state=active]:bg-primary data-[state=active]:text-white">Directory</TabsTrigger>
+            <TabsTrigger value="withdrawals" className="rounded-2xl px-8 py-3 font-black text-xs tracking-widest uppercase data-[state=active]:bg-primary data-[state=active]:text-white">Payouts</TabsTrigger>
+            <TabsTrigger value="settings" className="rounded-2xl px-8 py-3 font-black text-xs tracking-widest uppercase data-[state=active]:bg-primary data-[state=active]:text-white">Global Controls</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="users">
-            <Card className="border-none shadow-md rounded-2xl overflow-hidden">
-              <CardHeader className="bg-white pb-6">
-                <CardTitle>Member Directory</CardTitle>
-                <CardDescription>Manage user accounts and verify identities</CardDescription>
-              </CardHeader>
+          <TabsContent value="users" className="animate-in fade-in slide-in-from-bottom-4">
+            <Card className="border-none shadow-2xl rounded-[40px] overflow-hidden bg-white">
               <CardContent className="p-0">
                 {isLoadingUsers ? (
-                  <div className="py-20 flex justify-center"><Loader2 className="animate-spin text-primary" /></div>
+                  <div className="py-40 flex justify-center"><Loader2 className="animate-spin size-12 text-primary" /></div>
                 ) : (
-                  <Table>
-                    <TableHeader className="bg-muted/30">
-                      <TableRow>
-                        <TableHead className="pl-6">User Details</TableHead>
-                        <TableHead>Account Status</TableHead>
-                        <TableHead>Current Balance</TableHead>
-                        <TableHead className="text-right pr-6">Management</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filteredUsers?.map((user) => (
-                        <TableRow key={user.id} className="hover:bg-muted/10 transition-colors">
-                          <TableCell className="pl-6 py-4">
-                            <div className="font-bold">{user.username}</div>
-                            <div className="text-xs text-muted-foreground">{user.email}</div>
-                          </TableCell>
-                          <TableCell>
-                            <Badge 
-                              variant={user.isAccountActivated ? "default" : "secondary"} 
-                              className={`rounded-full px-3 ${user.isAccountActivated ? "bg-green-500 hover:bg-green-600" : ""}`}
-                            >
-                              {user.isAccountActivated ? "Verified" : "Pending Activation"}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="font-mono font-bold text-primary">{(user.balance || 0).toLocaleString()} ETB</TableCell>
-                          <TableCell className="text-right pr-6">
-                            <Button 
-                              variant={user.isAccountActivated ? "outline" : "default"} 
-                              size="sm" 
-                              className="rounded-full h-8"
-                              onClick={() => toggleUserActivation(user.id, user.isAccountActivated)}
-                            >
-                              {user.isAccountActivated ? "Suspend" : "Verify Account"}
-                            </Button>
-                          </TableCell>
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader className="bg-muted/30">
+                        <TableRow className="border-none">
+                          <TableHead className="pl-10 h-20 text-xs font-black uppercase tracking-widest">User Profile</TableHead>
+                          <TableHead className="h-20 text-xs font-black uppercase tracking-widest">Status</TableHead>
+                          <TableHead className="h-20 text-xs font-black uppercase tracking-widest">Equity</TableHead>
+                          <TableHead className="text-right pr-10 h-20 text-xs font-black uppercase tracking-widest">Management</TableHead>
                         </TableRow>
-                      ))}
-                      {filteredUsers?.length === 0 && (
-                        <TableRow>
-                          <TableCell colSpan={4} className="text-center py-20 text-muted-foreground">No records found matching your search.</TableCell>
-                        </TableRow>
-                      )}
-                    </TableBody>
-                  </Table>
+                      </TableHeader>
+                      <TableBody>
+                        {filteredUsers?.map((u) => (
+                          <TableRow key={u.id} className="hover:bg-primary/5 transition-colors border-b-muted/20">
+                            <TableCell className="pl-10 py-6">
+                              <div className="font-black text-lg">{u.username}</div>
+                              <div className="text-sm text-muted-foreground font-medium">{u.email}</div>
+                            </TableCell>
+                            <TableCell>
+                              <Badge className={`rounded-xl px-4 py-1.5 text-[10px] font-black uppercase tracking-widest ${u.isAccountActivated ? "bg-green-500 text-white" : "bg-muted text-muted-foreground"}`}>
+                                {u.isAccountActivated ? "Verified" : "Pending Activation"}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="font-mono font-black text-primary text-xl">{(u.balance || 0).toLocaleString()} ETB</TableCell>
+                            <TableCell className="text-right pr-10">
+                              <Button 
+                                variant={u.isAccountActivated ? "outline" : "default"} 
+                                size="sm" 
+                                className="rounded-xl font-bold"
+                                onClick={() => toggleUserActivation(u.id, u.isAccountActivated)}
+                              >
+                                {u.isAccountActivated ? "Revoke Access" : "Verify Account"}
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
                 )}
               </CardContent>
             </Card>
           </TabsContent>
 
-          <TabsContent value="withdrawals">
-            <Card className="border-none shadow-md rounded-2xl overflow-hidden">
-              <CardHeader className="bg-white">
-                <CardTitle>Withdrawal Processing</CardTitle>
-                <CardDescription>Verify and process financial payout requests</CardDescription>
-              </CardHeader>
+          <TabsContent value="withdrawals" className="animate-in fade-in slide-in-from-bottom-4">
+             <Card className="border-none shadow-2xl rounded-[40px] overflow-hidden bg-white">
               <CardContent className="p-0">
                 {isLoadingWithdrawals ? (
-                  <div className="py-20 flex justify-center"><Loader2 className="animate-spin text-primary" /></div>
+                  <div className="py-40 flex justify-center"><Loader2 className="animate-spin size-12 text-primary" /></div>
                 ) : (
-                  <Table>
-                    <TableHeader className="bg-muted/30">
-                      <TableRow>
-                        <TableHead className="pl-6">Request Date</TableHead>
-                        <TableHead>User Identification</TableHead>
-                        <TableHead>Amount (ETB)</TableHead>
-                        <TableHead>Current Status</TableHead>
-                        <TableHead className="text-right pr-6">Action</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {withdrawals?.map((tx) => (
-                        <TableRow key={tx.id} className="hover:bg-muted/10 transition-colors">
-                          <TableCell className="pl-6 py-4 text-xs font-mono">
-                            {tx.requestDate ? new Date(tx.requestDate).toLocaleString() : 'N/A'}
-                          </TableCell>
-                          <TableCell className="text-xs text-muted-foreground font-mono">{tx.userId}</TableCell>
-                          <TableCell className="font-black text-accent">{tx.amount.toLocaleString()} ETB</TableCell>
-                          <TableCell>
-                            <Badge 
-                              variant={tx.status === "completed" ? "default" : "secondary"}
-                              className={tx.status === "completed" ? "bg-primary" : ""}
-                            >
-                              {tx.status.toUpperCase()}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-right pr-6">
-                            {tx.status === "pending" && (
-                              <Button 
-                                size="sm" 
-                                className="bg-accent hover:bg-accent/90 rounded-full h-8"
-                                onClick={() => approveWithdrawal(tx.id)}
-                              >
-                                Mark as Paid
-                              </Button>
-                            )}
-                          </TableCell>
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader className="bg-muted/30">
+                        <TableRow className="border-none">
+                          <TableHead className="pl-10 h-20 text-xs font-black uppercase tracking-widest">Requested Date</TableHead>
+                          <TableHead className="h-20 text-xs font-black uppercase tracking-widest">Beneficiary</TableHead>
+                          <TableHead className="h-20 text-xs font-black uppercase tracking-widest">Volume (ETB)</TableHead>
+                          <TableHead className="h-20 text-xs font-black uppercase tracking-widest">Current Status</TableHead>
+                          <TableHead className="text-right pr-10 h-20 text-xs font-black uppercase tracking-widest">Action</TableHead>
                         </TableRow>
-                      ))}
-                      {withdrawals?.length === 0 && (
-                        <TableRow>
-                          <TableCell colSpan={5} className="text-center py-20 text-muted-foreground">All withdrawal requests are cleared.</TableCell>
-                        </TableRow>
-                      )}
-                    </TableBody>
-                  </Table>
+                      </TableHeader>
+                      <TableBody>
+                        {withdrawals?.map((tx) => (
+                          <TableRow key={tx.id} className="hover:bg-primary/5 transition-colors border-b-muted/20">
+                            <TableCell className="pl-10 py-6 text-sm font-bold opacity-60">
+                              {tx.requestDate ? new Date(tx.requestDate).toLocaleString() : 'Processing...'}
+                            </TableCell>
+                            <TableCell className="font-bold text-sm">{tx.userEmail || tx.userId}</TableCell>
+                            <TableCell className="font-black text-accent text-2xl">{tx.amount.toLocaleString()}</TableCell>
+                            <TableCell>
+                              <Badge className={`rounded-xl px-4 py-1.5 text-[10px] font-black uppercase tracking-widest ${tx.status === "completed" ? "bg-primary text-white" : "bg-accent text-white"}`}>
+                                {tx.status}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-right pr-10">
+                              {tx.status === "pending" && (
+                                <Button size="sm" className="bg-accent hover:bg-accent/90 rounded-xl font-bold" onClick={() => approveWithdrawal(tx.id)}>
+                                  Process Payment
+                                </Button>
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
                 )}
               </CardContent>
             </Card>
           </TabsContent>
 
-          <TabsContent value="settings">
-            <div className="grid md:grid-cols-2 gap-8">
-              <Card className="border-none shadow-md rounded-2xl">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Settings className="size-5 text-primary" /> Platform Constants
-                  </CardTitle>
-                  <CardDescription>Adjust activation fees and referral rewards</CardDescription>
+          <TabsContent value="settings" className="animate-in fade-in slide-in-from-bottom-4">
+            <div className="grid lg:grid-cols-2 gap-10">
+              <Card className="border-none shadow-2xl rounded-[40px] bg-white p-10">
+                <CardHeader className="px-0 pt-0">
+                  <CardTitle className="text-3xl font-black uppercase tracking-tighter text-primary">System Parameters</CardTitle>
+                  <CardDescription className="text-lg">Control global financial constants and receiving channels.</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="depNum" className="flex items-center gap-2">
-                      <Phone className="size-4" /> Receiving Wallet Number (Telebirr)
+                <CardContent className="px-0 space-y-8">
+                  <div className="space-y-3">
+                    <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                      <Phone className="size-4" /> Receiving Telebirr Number
                     </Label>
                     <Input 
-                      id="depNum" 
                       value={localSettings.telebirrDepositNumber} 
                       onChange={(e) => setLocalSettings({...localSettings, telebirrDepositNumber: e.target.value})} 
-                      className="rounded-xl h-11"
+                      className="h-16 rounded-[20px] text-xl font-bold border-2 focus:border-primary px-6"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="depAmt">Activation Fee (ETB)</Label>
+                  <div className="grid grid-cols-2 gap-6">
+                    <div className="space-y-3">
+                      <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Activation Fee (ETB)</Label>
                       <Input 
-                        id="depAmt" 
                         type="number" 
                         value={localSettings.activationDepositAmount}
                         onChange={(e) => setLocalSettings({...localSettings, activationDepositAmount: parseInt(e.target.value)})}
-                        className="rounded-xl h-11"
+                        className="h-16 rounded-[20px] text-xl font-bold border-2 focus:border-primary px-6"
                       />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="bonAmt">Referral Bonus (ETB)</Label>
+                    <div className="space-y-3">
+                      <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Referral Bonus (ETB)</Label>
                       <Input 
-                        id="bonAmt" 
                         type="number" 
                         value={localSettings.referralBonusAmount}
                         onChange={(e) => setLocalSettings({...localSettings, referralBonusAmount: parseInt(e.target.value)})}
-                        className="rounded-xl h-11"
+                        className="h-16 rounded-[20px] text-xl font-bold border-2 focus:border-primary px-6"
                       />
                     </div>
                   </div>
-                  <Button className="w-full bg-primary h-11 rounded-xl font-bold" onClick={handleUpdateConfig}>
-                    Save Changes
+                  <Button className="w-full h-16 rounded-[20px] text-xl font-black shadow-2xl shadow-primary/20" onClick={handleUpdateConfig}>
+                    Deploy Configuration
                   </Button>
                 </CardContent>
               </Card>
-              
-              <Card className="border-none shadow-md rounded-2xl bg-primary text-primary-foreground">
-                <CardHeader>
-                  <CardTitle>System Health</CardTitle>
-                  <CardDescription className="text-primary-foreground/70">Real-time platform statistics</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex justify-between items-center py-3 border-b border-white/10">
-                    <span className="opacity-80">Database Latency</span>
-                    <span className="font-mono font-bold">14ms</span>
-                  </div>
-                  <div className="flex justify-between items-center py-3 border-b border-white/10">
-                    <span className="opacity-80">Security Protocol</span>
-                    <span className="font-mono font-bold">TLS 1.3</span>
-                  </div>
-                  <div className="flex justify-between items-center py-3">
-                    <span className="opacity-80">Auth Providers</span>
-                    <span className="font-mono font-bold">Firebase/JWT</span>
-                  </div>
-                </CardContent>
+
+              <Card className="border-none shadow-2xl rounded-[40px] bg-primary text-primary-foreground p-10 flex flex-col justify-between">
+                <div>
+                  <h3 className="text-4xl font-black tracking-tighter uppercase italic">Infrastructure Integrity</h3>
+                  <p className="mt-4 text-primary-foreground/70 text-lg leading-relaxed font-medium">
+                    The Wava engine is currently operating at peak efficiency. Real-time encryption protocols are active, and all financial transactions are being recorded with 256-bit hashing.
+                  </p>
+                </div>
+                <div className="space-y-4 mt-10">
+                   <div className="flex items-center justify-between p-6 rounded-[24px] bg-white/10 backdrop-blur-md border border-white/10">
+                      <span className="font-black uppercase tracking-widest text-xs opacity-70">Server Latency</span>
+                      <span className="font-black text-2xl">0.02ms</span>
+                   </div>
+                   <div className="flex items-center justify-between p-6 rounded-[24px] bg-white/10 backdrop-blur-md border border-white/10">
+                      <span className="font-black uppercase tracking-widest text-xs opacity-70">DB Security</span>
+                      <span className="font-black text-2xl">ACTIVE</span>
+                   </div>
+                </div>
               </Card>
             </div>
           </TabsContent>

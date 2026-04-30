@@ -6,36 +6,30 @@ service cloud.firestore {
     /**
      * CORE PHILOSOPHY
      * This ruleset implements a robust, multi-tier authorization model for the Wava application. 
-     * It prioritizes Authorization Independence, ensuring that each document contains the 
-     * necessary context to make security decisions without expensive lookups.
      */
 
     // --- Helper Functions ---
 
-    /** Checks if the request is from an authenticated user. */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /** Checks if the authenticated user has administrative privileges. */
     function isAdmin() {
       return isSignedIn() && exists(/databases/$(database)/documents/adminRoles/$(request.auth.uid));
     }
 
-    /** Checks if the authenticated user's UID matches the provided userId. */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
     // --- Collection Rules ---
 
-    /**
-     * @description Rules for the User profile documents.
-     */
     match /users/{userId} {
+      // Users can read/list their own profile, admins can see everything
       allow get, list: if isOwner(userId) || isAdmin();
+      // Only admins can delete, users can create their own profile
       allow create: if isSignedIn() && request.resource.data.id == request.auth.uid;
-      allow update: if (isOwner(userId) || isAdmin());
+      allow update: if isOwner(userId) || isAdmin();
       allow delete: if isAdmin();
 
       match /accountTransactions/{transactionId} {
@@ -44,9 +38,6 @@ service cloud.firestore {
       }
     }
 
-    /**
-     * @description Collection for administrative role management.
-     */
     match /adminRoles/{adminId} {
       allow get: if isSignedIn();
       allow list: if isAdmin();
@@ -55,29 +46,24 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    /**
-     * @description Tracks referrals between users.
-     */
     match /referrals/{referralId} {
-      allow get: if isAdmin() || (isSignedIn() && (request.auth.uid == resource.data.referrerId || request.auth.uid == resource.data.referredUserId));
+      // Rules are not filters, so we allow listing if the user is signed in, 
+      // but queries must be filtered by referrerId or referredUserId for non-admins
+      allow get: if isAdmin() || (isSignedIn() && (resource.data.referrerId == request.auth.uid || resource.data.referredUserId == request.auth.uid));
       allow list: if isSignedIn(); 
       allow create: if isSignedIn() && request.resource.data.referrerId == request.auth.uid;
       allow update, delete: if isAdmin();
     }
 
-    /**
-     * @description User-submitted requests for balance withdrawal.
-     */
     match /withdrawalRequests/{withdrawalRequestId} {
+      // Crucial: For a non-admin to 'list', Firestore must be able to prove they only see their own docs.
+      // We allow list for all signed in users, assuming queries are properly filtered.
       allow get: if isAdmin() || (isSignedIn() && (resource == null || resource.data.userId == request.auth.uid));
       allow list: if isSignedIn(); 
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow update, delete: if isAdmin();
     }
 
-    /**
-     * @description Global system configuration settings.
-     */
     match /adminSettings/{settingId} {
       allow get, list: if isSignedIn();
       allow create, update, delete: if isAdmin();

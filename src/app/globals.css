@@ -4,48 +4,30 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
+    /* Muted golden-ochre primary: #A37E29 -> HSL(42, 60%, 40%) approx */
+    /* Desaturated golden-beige background: #F7F3E7 -> HSL(45, 45%, 94%) approx */
+    /* Bold warm orange accent: #E55C19 -> HSL(20, 80%, 50%) approx */
+    
+    --background: 45 45% 94%;
+    --foreground: 42 60% 15%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 42 60% 15%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 221 83% 53%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222 47% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 199 89% 48%;
-    --accent-foreground: 210 40% 98%;
+    --popover-foreground: 42 60% 15%;
+    --primary: 42 60% 40%;
+    --primary-foreground: 45 45% 98%;
+    --secondary: 42 20% 90%;
+    --secondary-foreground: 42 60% 20%;
+    --muted: 42 20% 88%;
+    --muted-foreground: 42 30% 40%;
+    --accent: 20 80% 50%;
+    --accent-foreground: 45 45% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221 83% 53%;
-    --radius: 1rem;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 199 89% 48%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --border: 42 20% 85%;
+    --input: 42 20% 85%;
+    --ring: 42 60% 40%;
+    --radius: 1.5rem;
   }
 }
 
@@ -62,10 +44,15 @@
 }
 
 .glass-card {
-  @apply bg-white/70 backdrop-blur-lg border border-white/20 shadow-xl;
+  @apply bg-white/80 backdrop-blur-xl border border-white/30 shadow-2xl;
 }
 
 .hero-gradient {
-  background: radial-gradient(circle at top right, hsl(var(--primary) / 0.15), transparent),
-              radial-gradient(circle at bottom left, hsl(var(--accent) / 0.1), transparent);
+  background: radial-gradient(circle at top right, hsl(var(--primary) / 0.08), transparent),
+              radial-gradient(circle at bottom left, hsl(var(--accent) / 0.05), transparent);
+}
+
+/* Custom transitions for a genuine app feel */
+.page-transition {
+  @apply animate-in fade-in slide-in-from-bottom-2 duration-500;
 }

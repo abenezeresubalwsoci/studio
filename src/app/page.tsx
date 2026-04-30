@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Navbar } from "@/components/navbar";
@@ -101,11 +102,10 @@ function Dashboard({ user, userData, settings, referrals }: any) {
           />
           <ReferralCard 
             referralCount={referrals?.length || 0} 
-            referralCode={user.uid.substring(0, 8).toUpperCase()} 
+            referralCode={userData.referralCode || user.uid.substring(0, 4).toUpperCase()} 
           />
         </div>
 
-        {/* Withdrawal Section */}
         <section className="max-w-2xl mx-auto space-y-6">
           <div className="text-center space-y-2">
             <h2 className="text-3xl font-black text-primary font-headline uppercase italic tracking-tighter">CASH OUT</h2>

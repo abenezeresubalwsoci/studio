@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Navbar } from "@/components/navbar";
@@ -6,12 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, Mail, ShieldCheck, LogOut, Loader2 } from "lucide-react";
+import { User, Mail, ShieldCheck, LogOut, Loader2, Hash } from "lucide-react";
 import { useUser, useDoc, useMemoFirebase, updateDocumentNonBlocking, useAuth } from "@/firebase";
 import { getFirestore, doc } from "firebase/firestore";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
@@ -96,6 +98,16 @@ export default function ProfilePage() {
             </div>
 
             <div className="mt-12 space-y-6 pb-6">
+              <div className="p-6 rounded-[24px] bg-primary/5 border-2 border-primary/10 flex items-center justify-between">
+                <div>
+                  <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Network ID</div>
+                  <div className="text-2xl font-black text-primary font-mono tracking-tighter">{userData.referralCode || "N/A"}</div>
+                </div>
+                <div className="size-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <Hash className="size-6 text-primary" />
+                </div>
+              </div>
+
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">Display Name</Label>

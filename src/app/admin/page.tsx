@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Landmark, Search, LogOut, Loader2, DollarSign, Phone, Activity, ShieldCheck, AlertCircle } from "lucide-react";
+import { Users, Landmark, Search, LogOut, Loader2, DollarSign, Phone, Activity, ShieldCheck, AlertCircle, Hash } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
@@ -23,7 +23,6 @@ export default function AdminPage() {
   const [isLocalAuthorized, setIsLocalAuthorized] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // 1. Initial Local Auth Check
   useEffect(() => {
     const localAuth = localStorage.getItem("wava_admin_auth");
     if (localAuth === "true") {
@@ -33,16 +32,14 @@ export default function AdminPage() {
     }
   }, [router]);
 
-  // 2. Fetch Admin Role from Firestore
   const adminRoleRef = useMemoFirebase(() => {
     if (!user) return null;
     const db = getFirestore();
     return doc(db, "adminRoles", user.uid);
   }, [user]);
 
-  const { data: adminRole, isLoading: isCheckingAdmin, error: adminRoleError } = useDoc(adminRoleRef);
+  const { data: adminRole, isLoading: isCheckingAdmin } = useDoc(adminRoleRef);
 
-  // 3. Fetch Settings
   const settingsRef = useMemoFirebase(() => {
     const db = getFirestore();
     return doc(db, "adminSettings", "global");
@@ -65,7 +62,6 @@ export default function AdminPage() {
     }
   }, [settings]);
 
-  // 4. Fetch Data Queries (Only if adminRole is verified)
   const usersQuery = useMemoFirebase(() => {
     if (!adminRole) return null;
     const db = getFirestore();
@@ -123,10 +119,10 @@ export default function AdminPage() {
 
   const filteredUsers = users?.filter(u => 
     u.username?.toLowerCase().includes(searchQuery.toLowerCase()) || 
-    u.email?.toLowerCase().includes(searchQuery.toLowerCase())
+    u.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    u.referralCode?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  // Loading States
   if (!isLocalAuthorized || isAuthLoading || isCheckingAdmin) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -135,7 +131,6 @@ export default function AdminPage() {
     );
   }
 
-  // Not Logged into Firebase
   if (!user) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4 text-center space-y-6">
@@ -147,7 +142,6 @@ export default function AdminPage() {
     );
   }
 
-  // Identity not verified as Admin in Firestore
   if (!adminRole) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4 text-center space-y-6">
@@ -176,7 +170,7 @@ export default function AdminPage() {
             <div className="relative hidden lg:block">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input 
-                placeholder="Search master records..." 
+                placeholder="Search by Code, Name, Email..." 
                 className="pl-11 w-80 h-12 rounded-2xl bg-white border-none shadow-xl" 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -226,7 +220,8 @@ export default function AdminPage() {
                     <Table>
                       <TableHeader className="bg-muted/30">
                         <TableRow className="border-none">
-                          <TableHead className="pl-10 h-20 text-xs font-black uppercase tracking-widest">User Profile</TableHead>
+                          <TableHead className="pl-10 h-20 text-xs font-black uppercase tracking-widest">Network ID</TableHead>
+                          <TableHead className="h-20 text-xs font-black uppercase tracking-widest">User Profile</TableHead>
                           <TableHead className="h-20 text-xs font-black uppercase tracking-widest">Status</TableHead>
                           <TableHead className="h-20 text-xs font-black uppercase tracking-widest">Equity</TableHead>
                           <TableHead className="text-right pr-10 h-20 text-xs font-black uppercase tracking-widest">Management</TableHead>
@@ -235,7 +230,12 @@ export default function AdminPage() {
                       <TableBody>
                         {filteredUsers?.map((u) => (
                           <TableRow key={u.id} className="hover:bg-primary/5 transition-colors border-b-muted/20">
-                            <TableCell className="pl-10 py-6">
+                            <TableCell className="pl-10">
+                              <div className="flex items-center gap-2 font-mono font-black text-primary bg-primary/5 px-4 py-2 rounded-xl w-fit">
+                                <Hash className="size-3" /> {u.referralCode || 'N/A'}
+                              </div>
+                            </TableCell>
+                            <TableCell className="py-6">
                               <div className="font-black text-lg uppercase tracking-tight">{u.username}</div>
                               <div className="text-sm text-muted-foreground font-medium">{u.email}</div>
                             </TableCell>

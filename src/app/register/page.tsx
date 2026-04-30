@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -28,10 +29,15 @@ function RegisterForm() {
     if (user) {
       const db = getFirestore();
       const userRef = doc(db, "users", user.uid);
+      
+      // Generate a unique 4-digit referral code
+      const generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+
       setDocumentNonBlocking(userRef, {
         id: user.uid,
         username: fullname,
         email: email,
+        referralCode: generatedCode,
         balance: 0,
         isAccountActivated: false,
         isAdmin: false,
@@ -109,7 +115,7 @@ function RegisterForm() {
             </Label>
             <Input 
               id="refcode" 
-              placeholder="WAVA-XXXX" 
+              placeholder="1234" 
               className="bg-muted/50 focus:bg-background transition-all font-mono"
               value={refcode}
               onChange={(e) => setRefcode(e.target.value)}

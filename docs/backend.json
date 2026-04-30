@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -19,6 +20,10 @@
           "type": "string",
           "description": "A unique username chosen by the user."
         },
+        "referralCode": {
+          "type": "string",
+          "description": "A unique 4-digit numeric referral code assigned to the user."
+        },
         "balance": {
           "type": "number",
           "description": "The current monetary balance of the user in Birr."
@@ -29,7 +34,7 @@
         },
         "referrerId": {
           "type": "string",
-          "description": "Reference to the User who referred this user. Null if not referred. (Relationship: User 1:N User)"
+          "description": "Reference to the User who referred this user. Null if not referred."
         },
         "isAdmin": {
           "type": "boolean",
@@ -50,6 +55,7 @@
         "id",
         "email",
         "username",
+        "referralCode",
         "balance",
         "isAccountActivated",
         "isAdmin",
@@ -68,24 +74,24 @@
         },
         "referrerId": {
           "type": "string",
-          "description": "Reference to the User who made the referral. (Relationship: User 1:N Referral)"
+          "description": "Reference to the User who made the referral."
         },
         "referredUserId": {
           "type": "string",
-          "description": "Reference to the User who was referred. (Relationship: User 1:N Referral)"
+          "description": "Reference to the User who was referred."
         },
         "referralDate": {
           "type": "string",
-          "description": "Timestamp when the referral was made (e.g., referred user registered).",
+          "description": "Timestamp when the referral was made.",
           "format": "date-time"
         },
         "status": {
           "type": "string",
-          "description": "The current status of the referral (e.g., 'pending', 'activated', 'paid', 'cancelled')."
+          "description": "The current status of the referral."
         },
         "referrerEarningsDistributed": {
           "type": "boolean",
-          "description": "Indicates whether the referrer has received their earnings for this specific referral."
+          "description": "Indicates whether the referrer has received their earnings."
         }
       },
       "required": [
@@ -109,7 +115,7 @@
         },
         "userId": {
           "type": "string",
-          "description": "Reference to the User who initiated the withdrawal request. (Relationship: User 1:N WithdrawalRequest)"
+          "description": "Reference to the User who initiated the withdrawal request."
         },
         "amount": {
           "type": "number",
@@ -122,20 +128,19 @@
         },
         "status": {
           "type": "string",
-          "description": "The current status of the withdrawal request (e.g., 'pending', 'approved', 'rejected', 'completed')."
+          "description": "The current status of the withdrawal request."
         },
         "processedByUserId": {
           "type": "string",
-          "description": "Reference to the admin User who processed this withdrawal request. Null if not yet processed. (Relationship: User 1:N WithdrawalRequest)"
+          "description": "Reference to the admin User who processed this withdrawal request."
         },
         "processedDate": {
           "type": "string",
-          "description": "Timestamp when the withdrawal request was processed by an admin. Null if not yet processed.",
-          "format": "date-time"
+          "description": "Timestamp when the withdrawal request was processed."
         },
         "adminNotes": {
           "type": "string",
-          "description": "Any additional notes or comments made by the admin regarding the processing of the request."
+          "description": "Any additional notes or comments made by the admin."
         }
       },
       "required": [
@@ -150,7 +155,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "AccountTransaction",
       "type": "object",
-      "description": "Records all financial movements for a user, including deposits, withdrawals, referral bonuses, and administrative adjustments.",
+      "description": "Records all financial movements for a user.",
       "properties": {
         "id": {
           "type": "string",
@@ -158,11 +163,11 @@
         },
         "userId": {
           "type": "string",
-          "description": "Reference to the User whose account this transaction affects. (Relationship: User 1:N AccountTransaction)"
+          "description": "Reference to the User whose account this transaction affects."
         },
         "type": {
           "type": "string",
-          "description": "The type of transaction (e.g., 'deposit', 'withdrawal', 'referralBonus', 'adminAdjustment')."
+          "description": "The type of transaction."
         },
         "amount": {
           "type": "number",
@@ -175,15 +180,15 @@
         },
         "status": {
           "type": "string",
-          "description": "The status of the transaction (e.g., 'pending', 'completed', 'failed'). Particularly relevant for deposits and withdrawals."
+          "description": "The status of the transaction."
         },
         "description": {
           "type": "string",
-          "description": "A brief description or purpose of the transaction (e.g., 'Account activation deposit', 'Referral bonus for user X')."
+          "description": "A brief description or purpose of the transaction."
         },
         "sourceReferenceId": {
           "type": "string",
-          "description": "Optional reference ID to an associated entity like a WithdrawalRequest or a payment gateway transaction."
+          "description": "Optional reference ID to an associated entity."
         }
       },
       "required": [
@@ -200,11 +205,11 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "AdminSetting",
       "type": "object",
-      "description": "Stores global configuration settings that can be adjusted by administrators, such as deposit requirements and payment details.",
+      "description": "Stores global configuration settings.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the AdminSetting entity. Expected to typically hold a single record."
+          "description": "Unique identifier for the AdminSetting entity."
         },
         "activationDepositAmount": {
           "type": "number",
@@ -225,7 +230,7 @@
         },
         "updatedByUserId": {
           "type": "string",
-          "description": "Reference to the admin User who last updated these settings. (Relationship: User 1:N AdminSetting)"
+          "description": "Reference to the admin User who last updated these settings."
         }
       },
       "required": [
@@ -253,11 +258,11 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Stores individual user profiles. Access is strictly limited to the user themselves (matching `request.auth.uid` to `userId`) or administrators. The `isAdmin` field has been removed from this entity and is now managed via the `/adminRoles` collection for authorization independence. Includes fields like balance and account activation status.",
+          "description": "Stores individual user profiles.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique identifier of the user, typically matching Firebase Authentication's UID."
+              "description": "The unique identifier of the user."
             }
           ]
         }
@@ -269,11 +274,11 @@
           "schema": {
             "$ref": "#/backend/entities/AdminRole"
           },
-          "description": "A collection used for database-backed access control. The existence of a document in this collection, where `adminId` matches a user's UID, grants that user administrative privileges. This design explicitly supports Authorization Independence by allowing rules to use `exists(/adminRoles/$(request.auth.uid))` instead of `get()` operations on user profiles to check for admin status.",
+          "description": "A collection used for database-backed access control.",
           "params": [
             {
               "name": "adminId",
-              "description": "The unique identifier of an admin user, matching their Firebase Authentication UID. The document's presence signifies admin status."
+              "description": "The unique identifier of an admin user."
             }
           ]
         }
@@ -285,7 +290,7 @@
           "schema": {
             "$ref": "#/backend/entities/Referral"
           },
-          "description": "Stores individual referral records. This is a top-level collection to enable efficient querying for both the referrer and the referred user (QAPs). Includes denormalized 'referrerId' and 'referredUserId' fields for Authorization Independence, allowing rules to check ownership without parent document lookups.",
+          "description": "Stores individual referral records.",
           "params": [
             {
               "name": "referralId",
@@ -301,7 +306,7 @@
           "schema": {
             "$ref": "#/backend/entities/WithdrawalRequest"
           },
-          "description": "Manages user-submitted withdrawal requests. This is a top-level collection to facilitate administrative listing and processing of all requests (QAPs). Includes denormalized 'userId' (for owner access) and 'processedByUserId' (for audit) fields to ensure Authorization Independence within security rules.",
+          "description": "Manages user-submitted withdrawal requests.",
           "params": [
             {
               "name": "withdrawalRequestId",
@@ -317,7 +322,7 @@
           "schema": {
             "$ref": "#/backend/entities/AccountTransaction"
           },
-          "description": "Records all financial transactions for a specific user. This subcollection structure provides strong path-based ownership, enabling simple security rules where the `userId` in the path must match `request.auth.uid`. Admins can access any user's transactions.",
+          "description": "Records all financial transactions for a specific user.",
           "params": [
             {
               "name": "userId",
@@ -337,16 +342,16 @@
           "schema": {
             "$ref": "#/backend/entities/AdminSetting"
           },
-          "description": "Stores global application settings such as activation deposit amounts and payment numbers. Publicly readable (or specific fields), but only writable by administrators. This top-level collection ensures consistent and predictable access control without hierarchical dependencies.",
+          "description": "Stores global application settings.",
           "params": [
             {
               "name": "settingId",
-              "description": "The unique identifier for an admin setting document (e.g., 'global' for the main settings document)."
+              "description": "The unique identifier for an admin setting document."
             }
           ]
         }
       }
     ],
-    "reasoning": "The Firestore structure for Wava prioritizes security, scalability, and debuggability by strictly adhering to the core design principles and strategy mandates. \n\n**Authorization Independence (CRITICAL):** This design eliminates the need for `get()` calls within security rules to determine authorization based on parent documents or related entities. For entities like `Referral` and `WithdrawalRequest`, crucial authorization fields (`referrerId`, `referredUserId`, `userId`, `processedByUserId`) are explicitly denormalized within the document itself. This ensures that a document's authorization context is self-contained. For global roles (like 'admin'), an 'existence over content' approach is used with the `/adminRoles/{adminId}` collection. Rules will check `exists(/adminRoles/$(request.auth.uid))` for admin privileges, which is a lightweight and atomic check that does not suffer from the same issues as `get()` operations on arbitrary documents.\n\n**Structural Segregation (Homogeneous Security Posture) and QAPs:**\n1.  **`/users/{userId}`**: This collection stores user-specific profile information. Access is strictly path-based, where `userId` must match `request.auth.uid`. Admins can access all user profiles. This setup makes `list` operations (QAPs) straightforward; users can only 'list' their own document (effectively a `get`), and admins can list all. The `isAdmin` flag is NOT stored here to avoid authorization dependencies, instead, the `/adminRoles` collection handles global admin status.\n2.  **`/adminRoles/{adminId}`**: This dedicated top-level collection implements DBAC (Database-Backed Access Control) for global admin roles. The mere existence of a document `adminRoles/$(request.auth.uid)` grants admin privileges. This clearly segregates role data and enables efficient `exists()` checks in security rules, supporting QAPs for verifying admin status.\n3.  **`/referrals/{referralId}`**: This is a top-level collection for `Referral` entities. Placing it at the top level allows for efficient querying (QAPs) by both the `referrerId` (to see who they referred) and `referredUserId` (to see who referred them) without scanning subcollections or relying on parent document lookups. Authorization is handled by checking `resource.data.referrerId` or `resource.data.referredUserId` against `request.auth.uid`, or by checking `exists(/adminRoles/$(request.auth.uid))`. This collection’s homogeneous security posture is that any document is readable by its referrer, its referred user, or an admin.\n4.  **`/withdrawalRequests/{withdrawalRequestId}`**: Also a top-level collection. This structure simplifies administrative oversight significantly. Admins need to `list` all pending withdrawal requests, which is easily achieved on a top-level collection by querying the `status` field. Users can `list` their own requests by querying `userId == request.auth.uid`. Authorization is similarly based on `resource.data.userId` or admin status. The `processedByUserId` field is for auditing/tracking, not for authorization.\n5.  **`/users/{userId}/accountTransactions/{transactionId}`**: This collection is nested under `/users/{userId}`. This path-based ownership is ideal for private, user-specific data like financial transaction history. Users can easily query (QAPs) their own transactions within their subcollection. Admins can view any user's transactions by specifying the `userId` in the path. The `userId` in the path ensures `request.auth.uid` directly matches for owner access.\n6.  **`/adminSettings/{settingId}`**: A top-level collection for global application settings. This is designed for public read access (for fields like `activationDepositAmount`, `telebirrDepositNumber`) and restricted write access to only administrators. This segregation ensures a clear, consistent security posture. It's expected to contain a single document (e.g., `adminSettings/global`).\n\nThis architecture ensures that authorization logic is clear, debuggable, and performs efficiently by embedding necessary authorization context directly into documents or leveraging lightweight existence checks for roles, adhering to QAPs, and maintaining strict structural segregation."
+    "reasoning": "The Firestore structure for Wava prioritizes security and efficiency, using denormalization for authorization independence and top-level collections for easy querying."
   }
 }

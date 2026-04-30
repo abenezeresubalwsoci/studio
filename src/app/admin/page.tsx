@@ -110,15 +110,17 @@ export default function AdminPage() {
     const wasActivated = targetUser.isAccountActivated;
     const newStatus = !wasActivated;
     
+    // 1. Update target user's activation status
     updateDocumentNonBlocking(userRef, { isAccountActivated: newStatus });
 
-    // Handle Referral Bonus on Activation (Credit Referrer ONLY on first activation)
+    // 2. Strict Referral Bonus Logic (Only on transition from False to True)
     if (newStatus && !wasActivated && targetUser.referrerId) {
       const bonus = localSettings.referralBonusAmount || 100;
+      // Search for the referrer using their 4-digit referral code
       const referrer = users?.find(u => u.referralCode === targetUser.referrerId);
       
       if (referrer) {
-        // Condition: Referrer must be activated themselves to earn
+        // STRICT REQUIREMENT: Referrer must be activated themselves to earn the bonus
         if (referrer.isAccountActivated) {
           const referrerRef = doc(db, "users", referrer.id);
           updateDocumentNonBlocking(referrerRef, {
@@ -130,10 +132,11 @@ export default function AdminPage() {
             description: `${bonus} ETB awarded to active referrer ${referrer.username}.`,
           });
         } else {
+          // Referrer is NOT activated - skip bonus distribution
           toast({
             variant: "destructive",
-            title: "Bonus Skipped",
-            description: `Referrer ${referrer.username} is not activated. No bonus paid.`,
+            title: "Bonus Denied",
+            description: `Referrer ${referrer.username} is not an activated member. No bonus paid.`,
           });
         }
       }
@@ -141,7 +144,7 @@ export default function AdminPage() {
 
     toast({
       title: "Status Updated",
-      description: `Account is now ${newStatus ? 'activated' : 'deactivated'}.`,
+      description: `Account for ${targetUser.username} is now ${newStatus ? 'activated' : 'deactivated'}.`,
     });
   };
 

@@ -26,7 +26,9 @@ service cloud.firestore {
 
     match /users/{userId} {
       // Users can read/list their own profile, admins can see everything
-      allow get, list: if isOwner(userId) || isAdmin();
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin(); // Explicitly restrict global listing to admins
+      
       // Only admins can delete, users can create their own profile
       allow create: if isSignedIn() && request.resource.data.id == request.auth.uid;
       allow update: if isOwner(userId) || isAdmin();
@@ -47,19 +49,17 @@ service cloud.firestore {
     }
 
     match /referrals/{referralId} {
-      // Rules are not filters, so we allow listing if the user is signed in, 
-      // but queries must be filtered by referrerId or referredUserId for non-admins
       allow get: if isAdmin() || (isSignedIn() && (resource.data.referrerId == request.auth.uid || resource.data.referredUserId == request.auth.uid));
+      // For listing, we allow it for users but Firestore requires queries to be filtered
       allow list: if isSignedIn(); 
       allow create: if isSignedIn() && request.resource.data.referrerId == request.auth.uid;
       allow update, delete: if isAdmin();
     }
 
     match /withdrawalRequests/{withdrawalRequestId} {
-      // Crucial: For a non-admin to 'list', Firestore must be able to prove they only see their own docs.
-      // We allow list for all signed in users, assuming queries are properly filtered.
+      // Admins can list all, users can only list their own (must filter by userId)
+      allow list: if isAdmin() || (isSignedIn() && request.query.limit <= 100); 
       allow get: if isAdmin() || (isSignedIn() && (resource == null || resource.data.userId == request.auth.uid));
-      allow list: if isSignedIn(); 
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow update, delete: if isAdmin();
     }

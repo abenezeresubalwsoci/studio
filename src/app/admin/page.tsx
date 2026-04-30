@@ -22,7 +22,7 @@ export default function AdminPage() {
   const [isLocalAuthorized, setIsLocalAuthorized] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // DB Auth Check
+  // DB Auth Check - Verify the UID exists in adminRoles
   const adminRoleRef = useMemoFirebase(() => {
     if (!user) return null;
     const db = getFirestore();
@@ -63,7 +63,7 @@ export default function AdminPage() {
     }
   }, [settings]);
 
-  // Real-time Collections - Only queries if adminRole exists to avoid permission errors
+  // Real-time Collections - ONLY execute if adminRole doc is confirmed to avoid permission errors
   const usersQuery = useMemoFirebase(() => {
     if (!adminRole) return null;
     const db = getFirestore();
@@ -134,13 +134,14 @@ export default function AdminPage() {
     );
   }
 
+  // If local auth is true but no Firestore record exists
   if (!adminRole) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4 text-center space-y-4">
         <ShieldCheck className="size-16 text-primary animate-pulse" />
-        <h2 className="text-2xl font-bold">Verifying Permissions</h2>
-        <p className="text-muted-foreground max-w-sm">Your account identity is being checked against the administrative database. Please wait or log in again.</p>
-        <Button variant="outline" onClick={() => router.push("/admin/login")}>Back to Login</Button>
+        <h2 className="text-2xl font-bold">Access Verification Pending</h2>
+        <p className="text-muted-foreground max-w-sm">Your account identity is not yet recognized by the database. Please use the Admin Login to elevate your permissions.</p>
+        <Button size="lg" onClick={() => router.push("/admin/login")} className="rounded-2xl font-bold">Go to Admin Login</Button>
       </div>
     );
   }

@@ -31,7 +31,7 @@ function Dashboard({ user, userData, settings, referrals }: any) {
           />
         </div>
 
-        <section className="space-y-12">
+        <section className="space-y-12 pb-32">
           <h2 className="text-4xl font-black font-headline text-primary uppercase tracking-tighter italic border-l-8 border-primary pl-8">Network Insights</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
             <div className="p-12 rounded-[60px] bg-white border-2 border-primary/5 shadow-2xl hover:shadow-[0_40px_80px_-20px_rgba(163,126,41,0.2)] transition-all duration-700 group">
@@ -55,30 +55,6 @@ function Dashboard({ user, userData, settings, referrals }: any) {
               <h3 className="font-black text-3xl mb-4 uppercase tracking-tighter italic text-orange-600">Zero Trust</h3>
               <p className="text-muted-foreground text-xl font-medium leading-relaxed">Encrypted ledger ensures 100% accurate commission tracking and distribution.</p>
             </div>
-          </div>
-        </section>
-
-        <section className="space-y-12 pb-32">
-          <h2 className="text-4xl font-black font-headline text-primary uppercase tracking-tighter italic border-l-8 border-primary pl-8">Operations</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-10">
-            <Button size="lg" className="h-48 flex-col items-start p-12 bg-white hover:bg-primary/5 text-primary border-4 border-primary/5 shadow-2xl rounded-[60px] transition-all hover:-translate-y-3 group" asChild>
-              <Link href="/profile" className="w-full h-full flex flex-col justify-between">
-                <div className="flex items-center justify-between w-full">
-                  <span className="text-4xl font-black uppercase tracking-tighter italic">IDENTITY</span>
-                  <MousePointer2 className="size-14 text-primary transition-transform group-hover:scale-110" />
-                </div>
-                <span className="text-lg font-bold text-muted-foreground uppercase tracking-[0.4em]">Manage Credentials</span>
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" className="h-48 flex-col items-start p-12 rounded-[60px] border-4 border-dashed border-primary/20 shadow-2xl hover:bg-muted/50 transition-all hover:-translate-y-3 group" asChild>
-               <Link href="/profile" className="w-full h-full flex flex-col justify-between">
-                 <div className="flex items-center justify-between w-full">
-                   <span className="text-4xl font-black uppercase tracking-tighter italic text-foreground">HUB LOGS</span>
-                   <Globe className="size-14 text-muted-foreground transition-transform group-hover:scale-110" />
-                 </div>
-                 <span className="text-lg font-bold text-muted-foreground uppercase tracking-[0.4em]">Historical Audits</span>
-               </Link>
-            </Button>
           </div>
         </section>
       </div>

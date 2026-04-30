@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Landmark, Settings, Search, LogOut, Loader2, DollarSign, Phone, Activity, ShieldCheck } from "lucide-react";
+import { Users, Landmark, Search, LogOut, Loader2, DollarSign, Phone, Activity, ShieldCheck, User } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
@@ -22,7 +22,6 @@ export default function AdminPage() {
   const [isLocalAuthorized, setIsLocalAuthorized] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // DB Auth Check - Verify the UID exists in adminRoles
   const adminRoleRef = useMemoFirebase(() => {
     if (!user) return null;
     const db = getFirestore();
@@ -40,7 +39,6 @@ export default function AdminPage() {
     }
   }, [router]);
 
-  // Global Settings
   const settingsRef = useMemoFirebase(() => {
     const db = getFirestore();
     return doc(db, "adminSettings", "global");
@@ -63,7 +61,6 @@ export default function AdminPage() {
     }
   }, [settings]);
 
-  // Real-time Collections - ONLY execute if adminRole doc is confirmed to avoid permission errors
   const usersQuery = useMemoFirebase(() => {
     if (!adminRole) return null;
     const db = getFirestore();
@@ -134,7 +131,6 @@ export default function AdminPage() {
     );
   }
 
-  // If local auth is true but no Firestore record exists
   if (!adminRole) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4 text-center space-y-4">
@@ -259,21 +255,26 @@ export default function AdminPage() {
                     <Table>
                       <TableHeader className="bg-muted/30">
                         <TableRow className="border-none">
-                          <TableHead className="pl-10 h-20 text-xs font-black uppercase tracking-widest">Requested Date</TableHead>
-                          <TableHead className="h-20 text-xs font-black uppercase tracking-widest">Beneficiary</TableHead>
+                          <TableHead className="pl-10 h-20 text-xs font-black uppercase tracking-widest">Beneficiary Details</TableHead>
+                          <TableHead className="h-20 text-xs font-black uppercase tracking-widest">Account Info</TableHead>
                           <TableHead className="h-20 text-xs font-black uppercase tracking-widest">Volume (ETB)</TableHead>
-                          <TableHead className="h-20 text-xs font-black uppercase tracking-widest">Current Status</TableHead>
+                          <TableHead className="h-20 text-xs font-black uppercase tracking-widest">Status</TableHead>
                           <TableHead className="text-right pr-10 h-20 text-xs font-black uppercase tracking-widest">Action</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {withdrawals?.map((tx) => (
                           <TableRow key={tx.id} className="hover:bg-primary/5 transition-colors border-b-muted/20">
-                            <TableCell className="pl-10 py-6 text-sm font-bold opacity-60">
-                              {tx.requestDate ? new Date(tx.requestDate).toLocaleString() : 'Processing...'}
+                            <TableCell className="pl-10 py-6">
+                               <div className="font-black text-sm uppercase">{tx.accountName || tx.username || 'System User'}</div>
+                               <div className="text-[10px] text-muted-foreground font-bold">{tx.userEmail}</div>
+                               <div className="text-[10px] text-primary/60 font-black mt-1">REQ: {tx.requestDate ? new Date(tx.requestDate).toLocaleDateString() : 'N/A'}</div>
                             </TableCell>
-                            <TableCell className="font-black text-sm uppercase tracking-tight">{tx.userEmail || tx.userId}</TableCell>
-                            <TableCell className="font-black text-accent text-2xl">{tx.amount.toLocaleString()}</TableCell>
+                            <TableCell>
+                              <div className="font-black text-xs text-primary">{tx.provider || 'TELEBIRR'}</div>
+                              <div className="font-mono font-bold text-sm">{tx.accountNumber || 'PENDING'}</div>
+                            </TableCell>
+                            <TableCell className="font-black text-accent text-2xl">{tx.amount?.toLocaleString()}</TableCell>
                             <TableCell>
                               <Badge className={`rounded-xl px-4 py-1.5 text-[10px] font-black uppercase tracking-widest ${tx.status === "completed" ? "bg-primary text-white" : "bg-accent text-white"}`}>
                                 {tx.status}
@@ -282,7 +283,7 @@ export default function AdminPage() {
                             <TableCell className="text-right pr-10">
                               {tx.status === "pending" && (
                                 <Button size="sm" className="bg-accent hover:bg-accent/90 rounded-xl font-black uppercase" onClick={() => approveWithdrawal(tx.id)}>
-                                  Process Payment
+                                  Process Payout
                                 </Button>
                               )}
                             </TableCell>
@@ -344,7 +345,7 @@ export default function AdminPage() {
                 <div>
                   <h3 className="text-4xl font-black tracking-tighter uppercase italic">Infrastructure Integrity</h3>
                   <p className="mt-4 text-primary-foreground/70 text-lg leading-relaxed font-medium">
-                    The Wava engine is currently operating at peak efficiency. Real-time encryption protocols are active, and all financial transactions are being recorded with 256-bit hashing.
+                    The Wava engine is operating at peak efficiency. Real-time encryption protocols are active, and all financial transactions are being recorded with 256-bit hashing.
                   </p>
                 </div>
                 <div className="space-y-4 mt-10">

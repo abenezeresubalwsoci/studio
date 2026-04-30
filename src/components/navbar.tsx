@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, User, LogOut, HandCoins, ArrowUpRight } from "lucide-react";
+import { Home, User, LogOut, HandCoins } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/firebase";
@@ -13,7 +13,6 @@ export function Navbar() {
 
   const navItems = user ? [
     { label: "DASHBOARD", href: "/", icon: Home },
-    { label: "CASH OUT", href: "/withdrawals", icon: ArrowUpRight },
     { label: "PROFILE", href: "/profile", icon: User },
   ] : [
     { label: "HOME", href: "/", icon: Home },
@@ -25,7 +24,6 @@ export function Navbar() {
 
   return (
     <>
-      {/* Top Navbar - Desktop & Brand Identity */}
       <nav className="fixed top-0 left-0 right-0 z-50 h-24 w-full px-8 md:px-16 flex items-center justify-between bg-white/95 backdrop-blur-3xl border-b border-primary/10 shadow-sm">
         <Link href="/" className="flex items-center gap-4 group">
           <div className="size-14 rounded-[20px] bg-primary flex items-center justify-center text-primary-foreground shadow-2xl shadow-primary/40 transition-all group-hover:scale-110 group-hover:rotate-3">
@@ -34,7 +32,6 @@ export function Navbar() {
           <span className="text-4xl font-black font-headline text-primary tracking-tighter uppercase italic">Wava</span>
         </Link>
 
-        {/* Desktop Navigation Links */}
         <div className="hidden md:flex items-center gap-4">
           {navItems.map((item) => (
             <Link
@@ -58,7 +55,6 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile Header Icons (Right side) */}
         {!user && (
           <div className="md:hidden">
             <Button size="sm" className="rounded-2xl font-black text-xs tracking-widest px-8 h-12 shadow-2xl shadow-primary/30" asChild>
@@ -68,7 +64,6 @@ export function Navbar() {
         )}
       </nav>
 
-      {/* Premium Bottom Dock - Mobile Only */}
       {user && (
         <nav className="md:hidden fixed bottom-10 left-1/2 -translate-x-1/2 z-50 bg-white/95 backdrop-blur-3xl border border-white/50 flex items-center justify-around w-[95%] max-w-[600px] h-24 px-4 rounded-[40px] shadow-[0_40px_80px_-20px_rgba(163,126,41,0.5)] ring-1 ring-black/5 animate-in slide-in-from-bottom-10 duration-700">
           {navItems.map((item) => {

@@ -3,7 +3,6 @@
 import { Navbar } from "@/components/navbar";
 import { BalanceCard } from "@/components/dashboard/balance-card";
 import { ReferralCard } from "@/components/dashboard/referral-card";
-import { ActivationBanner } from "@/components/dashboard/activation-banner";
 import { ActivationPopup } from "@/components/dashboard/activation-popup";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -112,13 +111,6 @@ function Dashboard({ user, userData, settings, referrals }: any) {
             referralCode={userData.referralCode || user.uid.substring(0, 4).toUpperCase()} 
           />
         </div>
-
-        {/* Inline Activation Warning Alert */}
-        {!userData.isAccountActivated && (
-          <div className="max-w-4xl mx-auto w-full">
-            <ActivationBanner isActive={userData.isAccountActivated} />
-          </div>
-        )}
 
         <section className="max-w-md mx-auto space-y-6">
           <div className="text-center space-y-2">

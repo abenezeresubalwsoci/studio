@@ -139,9 +139,9 @@ export default function AdminPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4 text-center space-y-4">
         <ShieldCheck className="size-16 text-primary animate-pulse" />
-        <h2 className="text-2xl font-bold">Access Verification Pending</h2>
+        <h2 className="text-2xl font-bold uppercase tracking-tighter italic">Access Verification Pending</h2>
         <p className="text-muted-foreground max-w-sm">Your account identity is not yet recognized by the database. Please use the Admin Login to elevate your permissions.</p>
-        <Button size="lg" onClick={() => router.push("/admin/login")} className="rounded-2xl font-bold">Go to Admin Login</Button>
+        <Button size="lg" onClick={() => router.push("/admin/login")} className="rounded-2xl font-black uppercase">Go to Admin Login</Button>
       </div>
     );
   }
@@ -153,7 +153,7 @@ export default function AdminPage() {
       <main className="w-full px-4 sm:px-8 py-10 space-y-10">
         <header className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1">
-            <h1 className="text-5xl font-black text-primary font-headline tracking-tighter">ADMIN PANEL</h1>
+            <h1 className="text-5xl font-black text-primary font-headline tracking-tighter uppercase italic">Admin Panel</h1>
             <p className="text-muted-foreground font-medium">Platform management and real-time auditing</p>
           </div>
           <div className="flex items-center gap-4">
@@ -166,7 +166,7 @@ export default function AdminPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <Button variant="destructive" size="lg" onClick={handleLogout} className="rounded-2xl px-8 h-12 font-bold shadow-lg shadow-destructive/20">
+            <Button variant="destructive" size="lg" onClick={handleLogout} className="rounded-2xl px-8 h-12 font-black uppercase shadow-lg shadow-destructive/20">
               <LogOut className="size-4 mr-2" /> Log Out
             </Button>
           </div>
@@ -220,7 +220,7 @@ export default function AdminPage() {
                         {filteredUsers?.map((u) => (
                           <TableRow key={u.id} className="hover:bg-primary/5 transition-colors border-b-muted/20">
                             <TableCell className="pl-10 py-6">
-                              <div className="font-black text-lg">{u.username}</div>
+                              <div className="font-black text-lg uppercase tracking-tight">{u.username}</div>
                               <div className="text-sm text-muted-foreground font-medium">{u.email}</div>
                             </TableCell>
                             <TableCell>
@@ -233,7 +233,7 @@ export default function AdminPage() {
                               <Button 
                                 variant={u.isAccountActivated ? "outline" : "default"} 
                                 size="sm" 
-                                className="rounded-xl font-bold"
+                                className="rounded-xl font-black uppercase"
                                 onClick={() => toggleUserActivation(u.id, u.isAccountActivated)}
                               >
                                 {u.isAccountActivated ? "Revoke Access" : "Verify Account"}
@@ -272,7 +272,7 @@ export default function AdminPage() {
                             <TableCell className="pl-10 py-6 text-sm font-bold opacity-60">
                               {tx.requestDate ? new Date(tx.requestDate).toLocaleString() : 'Processing...'}
                             </TableCell>
-                            <TableCell className="font-bold text-sm">{tx.userEmail || tx.userId}</TableCell>
+                            <TableCell className="font-black text-sm uppercase tracking-tight">{tx.userEmail || tx.userId}</TableCell>
                             <TableCell className="font-black text-accent text-2xl">{tx.amount.toLocaleString()}</TableCell>
                             <TableCell>
                               <Badge className={`rounded-xl px-4 py-1.5 text-[10px] font-black uppercase tracking-widest ${tx.status === "completed" ? "bg-primary text-white" : "bg-accent text-white"}`}>
@@ -281,7 +281,7 @@ export default function AdminPage() {
                             </TableCell>
                             <TableCell className="text-right pr-10">
                               {tx.status === "pending" && (
-                                <Button size="sm" className="bg-accent hover:bg-accent/90 rounded-xl font-bold" onClick={() => approveWithdrawal(tx.id)}>
+                                <Button size="sm" className="bg-accent hover:bg-accent/90 rounded-xl font-black uppercase" onClick={() => approveWithdrawal(tx.id)}>
                                   Process Payment
                                 </Button>
                               )}
@@ -300,7 +300,7 @@ export default function AdminPage() {
             <div className="grid lg:grid-cols-2 gap-10">
               <Card className="border-none shadow-2xl rounded-[40px] bg-white p-10">
                 <CardHeader className="px-0 pt-0">
-                  <CardTitle className="text-3xl font-black uppercase tracking-tighter text-primary">System Parameters</CardTitle>
+                  <CardTitle className="text-3xl font-black uppercase tracking-tighter text-primary italic">System Parameters</CardTitle>
                   <CardDescription className="text-lg">Control global financial constants and receiving channels.</CardDescription>
                 </CardHeader>
                 <CardContent className="px-0 space-y-8">
@@ -311,7 +311,7 @@ export default function AdminPage() {
                     <Input 
                       value={localSettings.telebirrDepositNumber} 
                       onChange={(e) => setLocalSettings({...localSettings, telebirrDepositNumber: e.target.value})} 
-                      className="h-16 rounded-[20px] text-xl font-bold border-2 focus:border-primary px-6"
+                      className="h-16 rounded-[20px] text-xl font-black border-2 focus:border-primary px-6 uppercase"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-6">
@@ -321,7 +321,7 @@ export default function AdminPage() {
                         type="number" 
                         value={localSettings.activationDepositAmount}
                         onChange={(e) => setLocalSettings({...localSettings, activationDepositAmount: parseInt(e.target.value)})}
-                        className="h-16 rounded-[20px] text-xl font-bold border-2 focus:border-primary px-6"
+                        className="h-16 rounded-[20px] text-xl font-black border-2 focus:border-primary px-6"
                       />
                     </div>
                     <div className="space-y-3">
@@ -330,11 +330,11 @@ export default function AdminPage() {
                         type="number" 
                         value={localSettings.referralBonusAmount}
                         onChange={(e) => setLocalSettings({...localSettings, referralBonusAmount: parseInt(e.target.value)})}
-                        className="h-16 rounded-[20px] text-xl font-bold border-2 focus:border-primary px-6"
+                        className="h-16 rounded-[20px] text-xl font-black border-2 focus:border-primary px-6"
                       />
                     </div>
                   </div>
-                  <Button className="w-full h-16 rounded-[20px] text-xl font-black shadow-2xl shadow-primary/20" onClick={handleUpdateConfig}>
+                  <Button className="w-full h-16 rounded-[20px] text-xl font-black shadow-2xl shadow-primary/20 uppercase tracking-widest" onClick={handleUpdateConfig}>
                     Deploy Configuration
                   </Button>
                 </CardContent>

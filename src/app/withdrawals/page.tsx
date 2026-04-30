@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Navbar } from "@/components/navbar";
@@ -43,7 +42,7 @@ export default function WithdrawalsPage() {
     return query(
       collection(db, "withdrawalRequests"), 
       where("userId", "==", user.uid),
-      orderBy("createdAt", "desc")
+      orderBy("requestDate", "desc")
     );
   }, [user]);
 
@@ -128,7 +127,7 @@ export default function WithdrawalsPage() {
       <main className="w-full px-4 sm:px-8 py-10 space-y-12 max-w-[100vw] overflow-x-hidden">
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-8 animate-in slide-in-from-top duration-500">
           <div className="space-y-2">
-            <h1 className="text-5xl font-black text-primary font-headline tracking-tighter">
+            <h1 className="text-5xl font-black text-primary font-headline tracking-tighter uppercase">
               CASH OUT
             </h1>
             <p className="text-muted-foreground text-xl font-medium max-w-xl">
@@ -174,8 +173,8 @@ export default function WithdrawalsPage() {
           <section className="lg:col-span-4 space-y-8 animate-in slide-in-from-left duration-700">
             <Card className="border-none shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] rounded-[50px] overflow-hidden bg-white">
               <CardHeader className="bg-primary text-primary-foreground p-12 text-center">
-                <CardTitle className="text-3xl font-black flex items-center justify-center gap-4">
-                  <ArrowUpRight className="size-8" /> REQUEST
+                <CardTitle className="text-3xl font-black flex items-center justify-center gap-4 uppercase italic">
+                  <ArrowUpRight className="size-8" /> Request
                 </CardTitle>
                 <CardDescription className="text-primary-foreground/70 font-bold mt-2">
                   Verified Payment Network
@@ -208,7 +207,7 @@ export default function WithdrawalsPage() {
                     <div className="p-8 rounded-[30px] border-2 border-primary bg-primary/5 flex items-center gap-6">
                       <div className="size-14 rounded-2xl bg-primary flex items-center justify-center text-white font-black text-xl shadow-lg shadow-primary/25">TB</div>
                       <div className="flex-1">
-                        <div className="font-black text-xl text-primary">Telebirr</div>
+                        <div className="font-black text-xl text-primary uppercase">Telebirr</div>
                         <div className="text-sm text-muted-foreground font-bold italic">Fast-Track Processing</div>
                       </div>
                       <CheckCircle2 className="size-8 text-primary" />
@@ -217,10 +216,10 @@ export default function WithdrawalsPage() {
 
                   <Button 
                     type="submit" 
-                    className="w-full h-20 text-2xl font-black rounded-[30px] shadow-2xl shadow-primary/30 transition-all hover:scale-[1.03] active:scale-95"
+                    className="w-full h-20 text-2xl font-black rounded-[30px] shadow-2xl shadow-primary/30 transition-all hover:scale-[1.03] active:scale-95 uppercase"
                     disabled={isSubmitting || (userData.balance || 0) < 100 || !userData.isAccountActivated}
                   >
-                    {isSubmitting ? <Loader2 className="animate-spin mr-3 size-6" /> : "SEND REQUEST"}
+                    {isSubmitting ? <Loader2 className="animate-spin mr-3 size-6" /> : "Send Request"}
                   </Button>
 
                   {!userData.isAccountActivated && (
@@ -238,7 +237,7 @@ export default function WithdrawalsPage() {
             <Card className="border-none shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] rounded-[50px] overflow-hidden bg-white">
               <CardHeader className="p-12 border-b flex flex-row items-center justify-between">
                 <div>
-                  <CardTitle className="text-3xl font-black flex items-center gap-4 text-primary uppercase">
+                  <CardTitle className="text-3xl font-black flex items-center gap-4 text-primary uppercase italic">
                     <History className="size-8" /> Logs
                   </CardTitle>
                   <CardDescription className="text-lg font-medium mt-1">Audit of your financial movements</CardDescription>

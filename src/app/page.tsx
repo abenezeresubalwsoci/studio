@@ -8,8 +8,6 @@ import Link from "next/link";
 import { Landmark, ArrowRight, Loader2, Sparkles, TrendingUp, Users, ShieldCheck, Zap, Globe, MousePointer2 } from "lucide-react";
 import { useUser, useDoc, useMemoFirebase, useCollection } from "@/firebase";
 import { doc, collection, query, where, getFirestore } from "firebase/firestore";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
 import Image from "next/image";
 
 function Dashboard({ user, userData, settings, referrals }: any) {
@@ -94,7 +92,7 @@ function Dashboard({ user, userData, settings, referrals }: any) {
           </div>
         </section>
 
-        <section className="space-y-8">
+        <section className="space-y-8 pb-20">
           <h2 className="text-3xl font-black font-headline text-primary uppercase tracking-tighter">Management Console</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <Button size="lg" className="h-40 flex-col items-start p-10 bg-white hover:bg-primary/5 text-primary border-2 border-primary/5 shadow-2xl rounded-[40px] transition-all hover:-translate-y-2 group" asChild>

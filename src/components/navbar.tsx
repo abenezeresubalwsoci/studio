@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, User, LogOut, HandCoins } from "lucide-react";
+import { Home, User, LogOut, HandCoins, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/firebase";
@@ -13,6 +13,7 @@ export function Navbar() {
 
   const navItems = user ? [
     { label: "DASHBOARD", href: "/", icon: Home },
+    { label: "CASH OUT", href: "/withdrawals", icon: ArrowUpRight },
     { label: "PROFILE", href: "/profile", icon: User },
   ] : [
     { label: "HOME", href: "/", icon: Home },
@@ -69,7 +70,7 @@ export function Navbar() {
 
       {/* Premium Bottom Dock - Mobile Only */}
       {user && (
-        <nav className="md:hidden fixed bottom-10 left-1/2 -translate-x-1/2 z-50 bg-white/95 backdrop-blur-3xl border border-white/50 flex items-center justify-around w-[95%] max-w-[500px] h-24 px-4 rounded-[40px] shadow-[0_40px_80px_-20px_rgba(163,126,41,0.5)] ring-1 ring-black/5 animate-in slide-in-from-bottom-10 duration-700">
+        <nav className="md:hidden fixed bottom-10 left-1/2 -translate-x-1/2 z-50 bg-white/95 backdrop-blur-3xl border border-white/50 flex items-center justify-around w-[95%] max-w-[600px] h-24 px-4 rounded-[40px] shadow-[0_40px_80px_-20px_rgba(163,126,41,0.5)] ring-1 ring-black/5 animate-in slide-in-from-bottom-10 duration-700">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             

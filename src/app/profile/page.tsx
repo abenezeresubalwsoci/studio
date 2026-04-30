@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Navbar } from "@/components/navbar";
@@ -8,8 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User, Mail, ShieldCheck, LogOut, Loader2 } from "lucide-react";
-import Link from "next/link";
-import { useUser, useDoc, useMemoFirebase, updateDocumentNonBlocking } from "@/firebase";
+import { useUser, useDoc, useMemoFirebase, updateDocumentNonBlocking, useAuth } from "@/firebase";
 import { getFirestore, doc } from "firebase/firestore";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -17,6 +15,7 @@ import { useRouter } from "next/navigation";
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
+  const auth = useAuth();
   const { toast } = useToast();
   const router = useRouter();
   const [username, setUsername] = useState("");
@@ -50,6 +49,11 @@ export default function ProfilePage() {
     });
   };
 
+  const handleLogout = async () => {
+    await auth.signOut();
+    router.push("/login");
+  };
+
   if (isUserLoading || isUserDataLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -61,68 +65,80 @@ export default function ProfilePage() {
   if (!user || !userData) return null;
 
   return (
-    <div className="min-h-screen pb-20 md:pb-0 md:pt-16">
+    <div className="min-h-screen bg-background pt-24 pb-32">
       <Navbar />
       
-      <main className="container mx-auto px-4 py-8 max-w-2xl">
-        <header className="mb-8 text-center md:text-left">
-          <h1 className="text-2xl font-bold text-primary">My Profile</h1>
-          <p className="text-muted-foreground">Manage your personal information</p>
+      <main className="max-w-xl mx-auto px-4 space-y-8">
+        <header className="text-center space-y-2">
+          <h1 className="text-4xl font-black text-primary font-headline uppercase italic tracking-tighter">IDENTITY</h1>
+          <p className="text-muted-foreground text-sm font-bold uppercase tracking-widest">Manage your network profile</p>
         </header>
 
-        <div className="space-y-6">
-          <Card className="border-none shadow-md overflow-hidden">
-            <div className="h-24 bg-gradient-to-r from-primary/20 to-accent/20" />
-            <CardContent className="pt-0 relative">
-              <div className="flex flex-col items-center -mt-12 text-center">
-                <Avatar className="size-24 border-4 border-white shadow-lg bg-white">
-                  <AvatarImage src={`https://picsum.photos/seed/${user.uid}/200`} />
-                  <AvatarFallback>{(userData.username || "U").substring(0, 2).toUpperCase()}</AvatarFallback>
-                </Avatar>
-                <div className="mt-4">
-                  <h2 className="text-xl font-bold">{userData.username}</h2>
-                  <p className="text-sm text-muted-foreground flex items-center justify-center gap-1 mt-1">
-                    <ShieldCheck className={`size-3 ${userData.isAccountActivated ? "text-primary" : "text-muted-foreground"}`} /> 
-                    {userData.isAccountActivated ? "Verified Account" : "Unverified Account"}
-                  </p>
+        <Card className="border-none shadow-2xl rounded-[40px] overflow-hidden bg-white">
+          <div className="h-32 bg-gradient-to-br from-primary to-accent/40" />
+          <CardContent className="pt-0 relative px-6 md:px-10">
+            <div className="flex flex-col items-center -mt-16 text-center">
+              <Avatar className="size-32 border-8 border-white shadow-2xl bg-white">
+                <AvatarImage src={`https://picsum.photos/seed/${user.uid}/400`} />
+                <AvatarFallback className="text-3xl font-black bg-primary/10 text-primary">
+                  {(userData.username || "U").substring(0, 2).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="mt-6 space-y-1">
+                <h2 className="text-3xl font-black uppercase italic tracking-tight">{userData.username}</h2>
+                <div className="flex items-center justify-center gap-2">
+                  <ShieldCheck className={cn("size-4", userData.isAccountActivated ? "text-primary" : "text-muted-foreground/40")} />
+                  <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                    {userData.isAccountActivated ? "Verified Partner" : "Pending Verification"}
+                  </span>
                 </div>
               </div>
+            </div>
 
-              <div className="mt-8 space-y-6">
-                <div className="grid gap-4">
-                  <div className="space-y-2">
-                    <Label className="flex items-center gap-2">
-                      <User className="size-4 text-muted-foreground" /> Display Name
-                    </Label>
+            <div className="mt-12 space-y-6 pb-6">
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">Display Name</Label>
+                  <div className="relative">
+                    <User className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                     <Input 
                       value={username} 
                       onChange={(e) => setUsername(e.target.value)}
-                      placeholder="Enter your name"
+                      placeholder="Enter name"
+                      className="h-12 pl-12 rounded-2xl border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary font-bold"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label className="flex items-center gap-2">
-                      <Mail className="size-4 text-muted-foreground" /> Email Address
-                    </Label>
-                    <Input value={userData.email || ""} disabled />
-                    <p className="text-[10px] text-muted-foreground">Contact support to change your primary email.</p>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest px-1">Email Channel</Label>
+                  <div className="relative">
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                    <Input 
+                      value={userData.email || ""} 
+                      disabled 
+                      className="h-12 pl-12 rounded-2xl border-2 border-muted bg-muted/10 font-bold opacity-60"
+                    />
                   </div>
                 </div>
-                <Button className="w-full bg-primary" onClick={handleUpdateProfile}>Save Changes</Button>
               </div>
-            </CardContent>
-            <CardFooter className="bg-muted/30 border-t mt-6 flex justify-between items-center px-6 py-4">
-              <span className="text-xs text-muted-foreground">
-                Joined {userData.createdAt ? new Date(userData.createdAt).toLocaleDateString() : 'Recently'}
-              </span>
-              <Button variant="ghost" size="sm" className="text-destructive hover:bg-destructive/10" asChild>
-                <Link href="/login" className="flex items-center gap-2">
-                  <LogOut className="size-4" /> Sign Out
-                </Link>
+              <Button className="w-full h-14 rounded-2xl bg-primary text-xl font-black uppercase italic shadow-xl shadow-primary/20" onClick={handleUpdateProfile}>
+                Update Profile
               </Button>
-            </CardFooter>
-          </Card>
-        </div>
+            </div>
+          </CardContent>
+          <CardFooter className="bg-muted/30 border-t flex justify-between items-center px-10 py-6">
+            <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">
+              Joined: {userData.createdAt ? new Date(userData.createdAt).toLocaleDateString() : 'Active'}
+            </span>
+            <Button 
+              variant="ghost" 
+              onClick={handleLogout}
+              className="text-destructive hover:bg-destructive/10 rounded-xl font-black text-[10px] tracking-widest uppercase flex items-center gap-2"
+            >
+              <LogOut className="size-4" /> Sign Out
+            </Button>
+          </CardFooter>
+        </Card>
       </main>
     </div>
   );

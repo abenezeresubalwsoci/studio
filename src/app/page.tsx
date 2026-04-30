@@ -265,11 +265,12 @@ export default function Home() {
 
   const { data: userData, isLoading: isUserDataLoading } = useDoc(userRef);
 
+  // Use the 4-digit referral code to find users who were referred by this person
   const referralsQuery = useMemoFirebase(() => {
-    if (!user) return null;
+    if (!userData?.referralCode) return null;
     const db = getFirestore();
-    return query(collection(db, "referrals"), where("referrerId", "==", user.uid));
-  }, [user]);
+    return query(collection(db, "users"), where("referrerId", "==", userData.referralCode));
+  }, [userData?.referralCode]);
 
   const { data: referrals } = useCollection(referralsQuery);
 
@@ -280,7 +281,7 @@ export default function Home() {
 
   const { data: settings } = useDoc(settingsRef);
 
-  if (isUserLoading || (user && isUserDataLoading)) {
+  if (isUserLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Loader2 className="size-16 animate-spin text-primary" />
@@ -288,20 +289,37 @@ export default function Home() {
     );
   }
 
+  // If user is authenticated, we show the dashboard (or a loading state for user data)
+  if (user) {
+    if (isUserDataLoading) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-background">
+          <Loader2 className="size-16 animate-spin text-primary" />
+        </div>
+      );
+    }
+
+    return (
+      <div className="min-h-screen bg-background w-full">
+        <Navbar />
+        <main className="w-full">
+          <Dashboard 
+            user={user} 
+            userData={userData || {}} 
+            settings={settings} 
+            referrals={referrals} 
+          />
+        </main>
+      </div>
+    );
+  }
+
+  // If not authenticated, show the landing page
   return (
     <div className="min-h-screen bg-background w-full">
       <Navbar />
       <main className="w-full">
-        {user && userData ? (
-          <Dashboard 
-            user={user} 
-            userData={userData} 
-            settings={settings} 
-            referrals={referrals} 
-          />
-        ) : (
-          <LandingPage />
-        )}
+        <LandingPage />
       </main>
     </div>
   );

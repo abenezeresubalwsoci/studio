@@ -16,9 +16,10 @@ import {
   ShieldCheck, 
   Wallet, 
   AlertCircle,
-  Smartphone
+  Smartphone,
+  CheckCircle2
 } from "lucide-react";
-import { useUser, useDoc, useMemoFirebase, useCollection, addDocumentNonBlocking } from "@/firebase";
+import { useUser, useDoc, useMemoFirebase, useCollection, addDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
 import { doc, collection, query, where, getFirestore, serverTimestamp } from "firebase/firestore";
 import Image from "next/image";
 import { useState } from "react";
@@ -36,12 +37,13 @@ function Dashboard({ user, userData, settings, referrals }: any) {
     if (!user || !userData) return;
 
     const withdrawalAmount = parseFloat(amount);
+    const minWithdrawal = settings?.minWithdrawalAmount || 300;
     
-    if (isNaN(withdrawalAmount) || withdrawalAmount < 300) {
+    if (isNaN(withdrawalAmount) || withdrawalAmount < minWithdrawal) {
       toast({
         variant: "destructive",
         title: "Minimum Withdrawal",
-        description: "The minimum withdrawal amount is 300 ETB.",
+        description: `The minimum withdrawal amount is ${minWithdrawal} ETB.`,
       });
       return;
     }
@@ -67,7 +69,9 @@ function Dashboard({ user, userData, settings, referrals }: any) {
     setIsSubmitting(true);
     const db = getFirestore();
     const colRef = collection(db, "withdrawalRequests");
+    const userRef = doc(db, "users", user.uid);
 
+    // 1. Create the request
     addDocumentNonBlocking(colRef, {
       userId: user.uid,
       amount: withdrawalAmount,
@@ -81,9 +85,14 @@ function Dashboard({ user, userData, settings, referrals }: any) {
       username: userData.username
     });
 
+    // 2. Deduct from balance immediately (Optimistic Update)
+    updateDocumentNonBlocking(userRef, {
+      balance: (userData.balance || 0) - withdrawalAmount
+    });
+
     toast({
       title: "Request Submitted",
-      description: `Your withdrawal of ${withdrawalAmount} ETB via Telebirr is now pending.`,
+      description: `Your withdrawal of ${withdrawalAmount} ETB via Telebirr is now pending and has been deducted from your balance.`,
     });
     
     setAmount("");
@@ -106,14 +115,14 @@ function Dashboard({ user, userData, settings, referrals }: any) {
           />
         </div>
 
-        <section className="max-w-2xl mx-auto space-y-6">
+        <section className="max-w-xl mx-auto space-y-6">
           <div className="text-center space-y-2">
-            <h2 className="text-3xl font-black text-primary font-headline uppercase italic tracking-tighter">CASH OUT</h2>
-            <p className="text-muted-foreground text-sm font-bold uppercase tracking-widest">Liquidate Assets to Telebirr</p>
+            <h2 className="text-2xl font-black text-primary font-headline uppercase italic tracking-tighter">CASH OUT</h2>
+            <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-[0.2em]">Liquidate Assets to Telebirr</p>
           </div>
 
-          <Card className="border-none shadow-2xl rounded-[32px] overflow-hidden bg-white">
-            <CardContent className="p-6 md:p-8 space-y-6">
+          <Card className="border-none shadow-xl rounded-[24px] overflow-hidden bg-white">
+            <CardContent className="p-6 space-y-6">
               <form onSubmit={handleWithdrawal} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
@@ -123,7 +132,7 @@ function Dashboard({ user, userData, settings, referrals }: any) {
                       value={accountName}
                       onChange={(e) => setAccountName(e.target.value)}
                       required 
-                      className="h-11 text-sm font-bold rounded-xl border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-4"
+                      className="h-10 text-xs font-bold rounded-xl border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-4"
                     />
                   </div>
 
@@ -134,7 +143,7 @@ function Dashboard({ user, userData, settings, referrals }: any) {
                       value={accountNumber}
                       onChange={(e) => setAccountNumber(e.target.value)}
                       required 
-                      className="h-11 text-sm font-bold rounded-xl border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-4"
+                      className="h-10 text-xs font-bold rounded-xl border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-4"
                     />
                   </div>
                 </div>
@@ -149,22 +158,22 @@ function Dashboard({ user, userData, settings, referrals }: any) {
                       onChange={(e) => setAmount(e.target.value)}
                       required 
                       min="300"
-                      className="h-14 text-xl font-black rounded-xl border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-4"
+                      className="h-12 text-lg font-black rounded-xl border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-4"
                     />
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 font-black text-muted-foreground text-sm opacity-40">ETB</div>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 font-black text-muted-foreground text-xs opacity-40">ETB</div>
                   </div>
                 </div>
 
                 <Button 
                   type="submit" 
-                  className="w-full h-14 text-xl font-black rounded-xl shadow-xl shadow-primary/20 transition-all hover:scale-[1.01] uppercase italic"
+                  className="w-full h-12 text-lg font-black rounded-xl shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] uppercase italic"
                   disabled={isSubmitting || (userData.balance || 0) < 300 || !userData.isAccountActivated}
                 >
-                  {isSubmitting ? <Loader2 className="animate-spin mr-2 size-5" /> : "EXECUTE"}
+                  {isSubmitting ? <Loader2 className="animate-spin mr-2 size-4" /> : "EXECUTE"}
                 </Button>
                 
-                <p className="text-[10px] text-center text-muted-foreground font-bold uppercase tracking-widest">
-                  Minimum: 300 ETB • Instant Processing
+                <p className="text-[9px] text-center text-muted-foreground font-bold uppercase tracking-widest">
+                  Minimum: 300 ETB • Secure Fulfillment
                 </p>
               </form>
             </CardContent>

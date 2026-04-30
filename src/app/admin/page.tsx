@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Landmark, Search, LogOut, Loader2, DollarSign, Phone, Activity, ShieldCheck, AlertCircle, Hash } from "lucide-react";
+import { Users, Landmark, Search, LogOut, Loader2, DollarSign, Phone, Activity, ShieldCheck, AlertCircle, Hash, Save, RotateCcw } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
@@ -22,6 +22,7 @@ export default function AdminPage() {
   const { user, isUserLoading: isAuthLoading } = useUser();
   const [isLocalAuthorized, setIsLocalAuthorized] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [editingBalances, setEditingBalances] = useState<Record<string, number>>({});
 
   useEffect(() => {
     const localAuth = localStorage.getItem("wava_admin_auth");
@@ -89,13 +90,48 @@ export default function AdminPage() {
     });
   };
 
-  const toggleUserActivation = (userId: string, currentStatus: boolean) => {
+  const handleManualBalanceUpdate = (userId: string) => {
+    const newBalance = editingBalances[userId];
+    if (newBalance === undefined) return;
+
     const db = getFirestore();
     const userRef = doc(db, "users", userId);
-    updateDocumentNonBlocking(userRef, { isAccountActivated: !currentStatus });
+    updateDocumentNonBlocking(userRef, { balance: newBalance });
+    
+    toast({
+      title: "Balance Updated",
+      description: `User balance set to ${newBalance} ETB.`,
+    });
+  };
+
+  const toggleUserActivation = (targetUser: any) => {
+    const db = getFirestore();
+    const userRef = doc(db, "users", targetUser.id);
+    const newStatus = !targetUser.isAccountActivated;
+    
+    updateDocumentNonBlocking(userRef, { isAccountActivated: newStatus });
+
+    // Handle Referral Bonus on Activation
+    if (newStatus && targetUser.referrerId) {
+      const bonus = localSettings.referralBonusAmount || 100;
+      const referrer = users?.find(u => u.referralCode === targetUser.referrerId);
+      
+      if (referrer) {
+        const referrerRef = doc(db, "users", referrer.id);
+        updateDocumentNonBlocking(referrerRef, {
+          balance: (referrer.balance || 0) + bonus
+        });
+        
+        toast({
+          title: "Referral Bonus Credited",
+          description: `${bonus} ETB awarded to referrer ${referrer.username}.`,
+        });
+      }
+    }
+
     toast({
       title: "Status Updated",
-      description: `Account is now ${!currentStatus ? 'activated' : 'deactivated'}.`,
+      description: `Account is now ${newStatus ? 'activated' : 'deactivated'}.`,
     });
   };
 
@@ -109,6 +145,34 @@ export default function AdminPage() {
     toast({
       title: "Payment Approved",
       description: "Withdrawal marked as completed.",
+    });
+  };
+
+  const rejectAndRefundWithdrawal = (request: any) => {
+    const db = getFirestore();
+    const requestRef = doc(db, "withdrawalRequests", request.id);
+    const userRef = doc(db, "users", request.userId);
+    
+    // Find current user data from local state to be accurate
+    const targetUser = users?.find(u => u.id === request.userId);
+    
+    // 1. Mark as rejected
+    updateDocumentNonBlocking(requestRef, { 
+      status: "rejected", 
+      processedDate: new Date().toISOString() 
+    });
+
+    // 2. Refund balance
+    if (targetUser) {
+      updateDocumentNonBlocking(userRef, {
+        balance: (targetUser.balance || 0) + (request.amount || 0)
+      });
+    }
+
+    toast({
+      variant: "destructive",
+      title: "Payout Rejected",
+      description: `Refunded ${request.amount} ETB to user balance.`,
     });
   };
 
@@ -223,7 +287,7 @@ export default function AdminPage() {
                           <TableHead className="pl-10 h-20 text-xs font-black uppercase tracking-widest">Network ID</TableHead>
                           <TableHead className="h-20 text-xs font-black uppercase tracking-widest">User Profile</TableHead>
                           <TableHead className="h-20 text-xs font-black uppercase tracking-widest">Status</TableHead>
-                          <TableHead className="h-20 text-xs font-black uppercase tracking-widest">Equity</TableHead>
+                          <TableHead className="h-20 text-xs font-black uppercase tracking-widest">Balance Control</TableHead>
                           <TableHead className="text-right pr-10 h-20 text-xs font-black uppercase tracking-widest">Management</TableHead>
                         </TableRow>
                       </TableHeader>
@@ -238,19 +302,32 @@ export default function AdminPage() {
                             <TableCell className="py-6">
                               <div className="font-black text-lg uppercase tracking-tight">{u.username}</div>
                               <div className="text-sm text-muted-foreground font-medium">{u.email}</div>
+                              {u.referrerId && <div className="text-[10px] font-black text-accent mt-1">REF BY: {u.referrerId}</div>}
                             </TableCell>
                             <TableCell>
                               <Badge className={`rounded-xl px-4 py-1.5 text-[10px] font-black uppercase tracking-widest ${u.isAccountActivated ? "bg-green-500 text-white" : "bg-muted text-muted-foreground"}`}>
                                 {u.isAccountActivated ? "Verified" : "Pending Activation"}
                               </Badge>
                             </TableCell>
-                            <TableCell className="font-mono font-black text-primary text-xl">{(u.balance || 0).toLocaleString()} ETB</TableCell>
+                            <TableCell>
+                               <div className="flex items-center gap-2">
+                                  <Input 
+                                    type="number"
+                                    defaultValue={u.balance}
+                                    onChange={(e) => setEditingBalances({...editingBalances, [u.id]: parseFloat(e.target.value)})}
+                                    className="w-32 h-10 font-black rounded-xl border-2"
+                                  />
+                                  <Button size="icon" variant="outline" className="rounded-xl" onClick={() => handleManualBalanceUpdate(u.id)}>
+                                    <Save className="size-4" />
+                                  </Button>
+                               </div>
+                            </TableCell>
                             <TableCell className="text-right pr-10">
                               <Button 
                                 variant={u.isAccountActivated ? "outline" : "default"} 
                                 size="sm" 
                                 className="rounded-xl font-black uppercase"
-                                onClick={() => toggleUserActivation(u.id, u.isAccountActivated)}
+                                onClick={() => toggleUserActivation(u)}
                               >
                                 {u.isAccountActivated ? "Revoke Access" : "Verify Account"}
                               </Button>
@@ -296,15 +373,24 @@ export default function AdminPage() {
                             </TableCell>
                             <TableCell className="font-black text-accent text-2xl">{tx.amount?.toLocaleString()}</TableCell>
                             <TableCell>
-                              <Badge className={`rounded-xl px-4 py-1.5 text-[10px] font-black uppercase tracking-widest ${tx.status === "completed" ? "bg-primary text-white" : "bg-accent text-white"}`}>
+                              <Badge className={`rounded-xl px-4 py-1.5 text-[10px] font-black uppercase tracking-widest ${
+                                tx.status === "completed" ? "bg-primary text-white" : 
+                                tx.status === "rejected" ? "bg-destructive text-white" : 
+                                "bg-accent text-white"
+                              }`}>
                                 {tx.status}
                               </Badge>
                             </TableCell>
-                            <TableCell className="text-right pr-10">
+                            <TableCell className="text-right pr-10 space-x-2">
                               {tx.status === "pending" && (
-                                <Button size="sm" className="bg-accent hover:bg-accent/90 rounded-xl font-black uppercase" onClick={() => approveWithdrawal(tx.id)}>
-                                  Process Payout
-                                </Button>
+                                <>
+                                  <Button size="sm" className="bg-primary hover:bg-primary/90 rounded-xl font-black uppercase" onClick={() => approveWithdrawal(tx.id)}>
+                                    Approve
+                                  </Button>
+                                  <Button size="sm" variant="destructive" className="rounded-xl font-black uppercase" onClick={() => rejectAndRefundWithdrawal(tx)}>
+                                    Reject & Refund
+                                  </Button>
+                                </>
                               )}
                             </TableCell>
                           </TableRow>

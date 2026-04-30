@@ -1,11 +1,13 @@
+
 "use client";
 
 import { Navbar } from "@/components/navbar";
 import { BalanceCard } from "@/components/dashboard/balance-card";
 import { ReferralCard } from "@/components/dashboard/referral-card";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
-import { Landmark, ArrowRight, Loader2, Sparkles, TrendingUp, Users, ShieldCheck, Zap, Globe, MousePointer2 } from "lucide-react";
+import { Landmark, ArrowRight, Loader2, Sparkles, TrendingUp, Users, ShieldCheck, Zap, Globe, MousePointer2, Gamepad2 } from "lucide-react";
 import { useUser, useDoc, useMemoFirebase, useCollection } from "@/firebase";
 import { doc, collection, query, where, getFirestore } from "firebase/firestore";
 import Image from "next/image";
@@ -13,7 +15,7 @@ import Image from "next/image";
 function Dashboard({ user, userData, settings, referrals }: any) {
   return (
     <div className="w-full min-h-screen bg-background page-transition">
-      <div className="w-full px-8 sm:px-16 py-12 space-y-16">
+      <div className="w-full px-8 sm:px-16 py-12 space-y-20">
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-10">
           <div className="space-y-2">
             {/* Minimalist header - titles removed per request */}
@@ -30,6 +32,42 @@ function Dashboard({ user, userData, settings, referrals }: any) {
             referralCode={user.uid.substring(0, 8).toUpperCase()} 
           />
         </div>
+
+        {/* Gaming Hub Section */}
+        <section id="gaming" className="pt-10 space-y-10 animate-in fade-in slide-in-from-bottom-10 duration-1000">
+          <div className="flex items-center gap-6">
+            <div className="size-16 rounded-[24px] bg-accent flex items-center justify-center text-white shadow-2xl shadow-accent/40">
+              <Gamepad2 className="size-8" />
+            </div>
+            <h2 className="text-6xl font-black tracking-tighter uppercase italic text-primary">Gaming Hub</h2>
+          </div>
+          
+          <Card className="border-none shadow-[0_80px_160px_-40px_rgba(0,0,0,0.1)] rounded-[60px] overflow-hidden bg-white group">
+            <CardContent className="p-0 relative aspect-[21/9] flex items-center justify-center min-h-[400px]">
+              <Image 
+                src="https://picsum.photos/seed/wava-gaming/1600/800"
+                fill
+                className="object-cover opacity-20 grayscale transition-all duration-1000 group-hover:grayscale-0 group-hover:scale-105"
+                alt="Gaming Coming Soon"
+                data-ai-hint="gaming neon"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
+              <div className="relative z-10 text-center space-y-8 px-6">
+                <div className="inline-block px-10 py-4 rounded-full bg-accent text-white text-sm font-black tracking-[0.4em] uppercase italic animate-pulse shadow-2xl shadow-accent/50">
+                  PHASE 2: COMING SOON
+                </div>
+                <div className="space-y-4">
+                  <p className="text-5xl md:text-8xl font-black text-primary uppercase italic tracking-tighter leading-none">
+                    THE EVOLUTION OF <br/> PLAY-TO-EARN
+                  </p>
+                  <p className="text-xl md:text-2xl text-muted-foreground font-medium max-w-3xl mx-auto">
+                    Transforming social capital into liquid gaming assets. The Wava engine is expanding into interactive yield generation.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </section>
       </div>
     </div>
   );

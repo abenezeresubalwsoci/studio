@@ -12,6 +12,12 @@
       "description": "People connecting and sharing information",
       "imageUrl": "https://picsum.photos/seed/wava2/600/400",
       "imageHint": "referral networking"
+    },
+    {
+      "id": "gaming",
+      "description": "Gaming neon background for coming soon section",
+      "imageUrl": "https://picsum.photos/seed/wava-gaming/1600/800",
+      "imageHint": "gaming neon"
     }
   ]
 }

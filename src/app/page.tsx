@@ -22,7 +22,6 @@ import { doc, collection, query, where, getFirestore, serverTimestamp } from "fi
 import Image from "next/image";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
 function Dashboard({ user, userData, settings, referrals }: any) {
   const [amount, setAmount] = useState("");
@@ -105,27 +104,6 @@ function Dashboard({ user, userData, settings, referrals }: any) {
             referralCode={user.uid.substring(0, 8).toUpperCase()} 
           />
         </div>
-
-        {/* Activation Alert */}
-        {!userData.isAccountActivated && (
-          <Alert className="bg-primary/5 border-primary/20 rounded-3xl p-6 border-2 shadow-xl">
-            <AlertCircle className="size-6 text-primary mb-3" />
-            <AlertTitle className="text-xl font-black uppercase tracking-tighter mb-1">Activation Required</AlertTitle>
-            <AlertDescription className="text-sm font-medium opacity-80 space-y-4">
-              <p>Your account is in a pre-verified state. To unlock withdrawals, please complete the activation deposit.</p>
-              <div className="flex flex-wrap gap-4">
-                <div className="bg-white/50 px-5 py-3 rounded-2xl border border-primary/10">
-                  <span className="text-[10px] font-black uppercase block opacity-50 tracking-widest mb-0.5">Activation Fee</span>
-                  <span className="font-black text-xl text-primary">{settings?.activationDepositAmount || 300} ETB</span>
-                </div>
-                <div className="bg-white/50 px-5 py-3 rounded-2xl border border-primary/10">
-                  <span className="text-[10px] font-black uppercase block opacity-50 tracking-widest mb-0.5">Telebirr Number</span>
-                  <span className="font-black text-xl text-primary">{settings?.telebirrDepositNumber || "PENDING"}</span>
-                </div>
-              </div>
-            </AlertDescription>
-          </Alert>
-        )}
 
         {/* Withdrawal Section */}
         <section className="max-w-2xl mx-auto space-y-6">
@@ -261,7 +239,7 @@ function LandingPage() {
                 data-ai-hint="business wealth"
              />
              <div className="absolute inset-0 bg-gradient-to-t from-primary/90 to-transparent" />
-             <div className="absolute bottom-12 md:bottom-20 left-12 md:left-20 right-12 md:right-20">
+             <div className="absolute bottom-12 md:bottom-20 left-12 md:left-20 right-12 md:left-20">
                 <div className="text-6xl md:text-8xl font-black uppercase leading-[0.8]">EXECUTE.</div>
                 <div className="text-2xl md:text-3xl font-bold opacity-80 mt-4 underline decoration-accent decoration-[8px] underline-offset-[10px]">NO BOUNDARIES ON GROWTH.</div>
              </div>

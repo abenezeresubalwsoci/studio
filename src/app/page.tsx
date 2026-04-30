@@ -5,7 +5,7 @@ import { Navbar } from "@/components/navbar";
 import { BalanceCard } from "@/components/dashboard/balance-card";
 import { ReferralCard } from "@/components/dashboard/referral-card";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
@@ -14,10 +14,7 @@ import {
   Loader2, 
   Zap, 
   ShieldCheck, 
-  Wallet, 
-  AlertCircle,
-  Smartphone,
-  CheckCircle2
+  Smartphone
 } from "lucide-react";
 import { useUser, useDoc, useMemoFirebase, useCollection, addDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
 import { doc, collection, query, where, getFirestore, serverTimestamp } from "firebase/firestore";
@@ -37,7 +34,7 @@ function Dashboard({ user, userData, settings, referrals }: any) {
     if (!user || !userData) return;
 
     const withdrawalAmount = parseFloat(amount);
-    const minWithdrawal = settings?.minWithdrawalAmount || 300;
+    const minWithdrawal = settings?.activationDepositAmount || 300;
     
     if (isNaN(withdrawalAmount) || withdrawalAmount < minWithdrawal) {
       toast({
@@ -71,7 +68,6 @@ function Dashboard({ user, userData, settings, referrals }: any) {
     const colRef = collection(db, "withdrawalRequests");
     const userRef = doc(db, "users", user.uid);
 
-    // 1. Create the request
     addDocumentNonBlocking(colRef, {
       userId: user.uid,
       amount: withdrawalAmount,
@@ -85,14 +81,13 @@ function Dashboard({ user, userData, settings, referrals }: any) {
       username: userData.username
     });
 
-    // 2. Deduct from balance immediately (Optimistic Update)
     updateDocumentNonBlocking(userRef, {
       balance: (userData.balance || 0) - withdrawalAmount
     });
 
     toast({
       title: "Request Submitted",
-      description: `Your withdrawal of ${withdrawalAmount} ETB via Telebirr is now pending and has been deducted from your balance.`,
+      description: `Your withdrawal of ${withdrawalAmount} ETB via Telebirr is now pending.`,
     });
     
     setAmount("");
@@ -115,40 +110,40 @@ function Dashboard({ user, userData, settings, referrals }: any) {
           />
         </div>
 
-        <section className="max-w-xl mx-auto space-y-6">
+        <section className="max-w-md mx-auto space-y-6">
           <div className="text-center space-y-2">
-            <h2 className="text-2xl font-black text-primary font-headline uppercase italic tracking-tighter">CASH OUT</h2>
-            <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-[0.2em]">Liquidate Assets to Telebirr</p>
+            <h2 className="text-xl font-black text-primary font-headline uppercase italic tracking-tighter">CASH OUT</h2>
+            <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-[0.2em]">Liquidate Assets to Telebirr</p>
           </div>
 
-          <Card className="border-none shadow-xl rounded-[24px] overflow-hidden bg-white">
+          <Card className="border-none shadow-xl rounded-3xl overflow-hidden bg-white">
             <CardContent className="p-6 space-y-6">
               <form onSubmit={handleWithdrawal} className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
+                <div className="grid grid-cols-1 gap-4">
+                  <div className="space-y-1">
                     <Label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Beneficiary Name</Label>
                     <Input 
                       placeholder="Full Name" 
                       value={accountName}
                       onChange={(e) => setAccountName(e.target.value)}
                       required 
-                      className="h-10 text-xs font-bold rounded-xl border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-4"
+                      className="h-9 text-xs font-bold rounded-xl border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-4"
                     />
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div className="space-y-1">
                     <Label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Telebirr Number</Label>
                     <Input 
                       placeholder="0911XXXXXX" 
                       value={accountNumber}
                       onChange={(e) => setAccountNumber(e.target.value)}
                       required 
-                      className="h-10 text-xs font-bold rounded-xl border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-4"
+                      className="h-9 text-xs font-bold rounded-xl border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-4"
                     />
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <Label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Volume (ETB)</Label>
                   <div className="relative">
                     <Input 
@@ -158,21 +153,21 @@ function Dashboard({ user, userData, settings, referrals }: any) {
                       onChange={(e) => setAmount(e.target.value)}
                       required 
                       min="300"
-                      className="h-12 text-lg font-black rounded-xl border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-4"
+                      className="h-10 text-lg font-black rounded-xl border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-4"
                     />
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 font-black text-muted-foreground text-xs opacity-40">ETB</div>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 font-black text-muted-foreground text-[10px] opacity-40">ETB</div>
                   </div>
                 </div>
 
                 <Button 
                   type="submit" 
-                  className="w-full h-12 text-lg font-black rounded-xl shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] uppercase italic"
+                  className="w-full h-11 text-sm font-black rounded-xl shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] uppercase italic"
                   disabled={isSubmitting || (userData.balance || 0) < 300 || !userData.isAccountActivated}
                 >
-                  {isSubmitting ? <Loader2 className="animate-spin mr-2 size-4" /> : "EXECUTE"}
+                  {isSubmitting ? <Loader2 className="animate-spin mr-2 size-4" /> : "EXECUTE WITHDRAWAL"}
                 </Button>
                 
-                <p className="text-[9px] text-center text-muted-foreground font-bold uppercase tracking-widest">
+                <p className="text-[8px] text-center text-muted-foreground font-bold uppercase tracking-widest">
                   Minimum: 300 ETB • Secure Fulfillment
                 </p>
               </form>
@@ -285,7 +280,7 @@ export default function Home() {
 
   const { data: settings } = useDoc(settingsRef);
 
-  if (isUserLoading) {
+  if (isUserLoading || (user && isUserDataLoading)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Loader2 className="size-16 animate-spin text-primary" />

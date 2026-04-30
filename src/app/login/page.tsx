@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -11,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { useAuth, useUser } from "@/firebase";
 import { initiateEmailSignIn } from "@/firebase/non-blocking-login";
 import { useToast } from "@/hooks/use-toast";
-import { LogIn, Mail, Lock, Loader2, ArrowRight } from "lucide-react";
+import { LogIn, Mail, Lock, Loader2, ArrowRight, HandCoins } from "lucide-react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -57,7 +56,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md space-y-8">
         <div className="text-center space-y-3">
           <div className="inline-flex size-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground text-3xl font-bold mb-2 shadow-lg shadow-primary/25 transform -rotate-3 transition-transform hover:rotate-0">
-            W
+            <HandCoins className="size-8" />
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-primary font-headline">Welcome back</h1>
           <p className="text-muted-foreground">Access your Wava referral network</p>

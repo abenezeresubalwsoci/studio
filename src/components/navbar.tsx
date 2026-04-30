@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, User, LogOut, ShieldCheck } from "lucide-react";
+import { Home, User, LogOut, HandCoins } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/firebase";
@@ -27,8 +27,8 @@ export function Navbar() {
       {/* Top Navbar - Desktop & Brand Identity */}
       <nav className="fixed top-0 left-0 right-0 z-50 h-24 w-full px-8 md:px-16 flex items-center justify-between bg-white/95 backdrop-blur-3xl border-b border-primary/10 shadow-sm">
         <Link href="/" className="flex items-center gap-4 group">
-          <div className="size-14 rounded-[20px] bg-primary flex items-center justify-center text-primary-foreground font-black shadow-2xl shadow-primary/40 transition-all group-hover:scale-110 group-hover:rotate-3">
-            W
+          <div className="size-14 rounded-[20px] bg-primary flex items-center justify-center text-primary-foreground shadow-2xl shadow-primary/40 transition-all group-hover:scale-110 group-hover:rotate-3">
+            <HandCoins className="size-8" />
           </div>
           <span className="text-4xl font-black font-headline text-primary tracking-tighter uppercase italic">Wava</span>
         </Link>

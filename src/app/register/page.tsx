@@ -11,7 +11,7 @@ import { useAuth, useUser } from "@/firebase";
 import { initiateEmailSignUp } from "@/firebase/non-blocking-login";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { doc, getFirestore, serverTimestamp } from "firebase/firestore";
-import { UserPlus, Mail, Lock, User, Hash, Loader2 } from "lucide-react";
+import { UserPlus, Mail, Lock, User, Hash, Loader2, HandCoins } from "lucide-react";
 
 function RegisterForm() {
   const [fullname, setFullname] = useState("");
@@ -139,7 +139,7 @@ export default function RegisterPage() {
         <div className="text-center space-y-3">
           <Link href="/">
             <div className="inline-flex size-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground text-3xl font-bold mb-2 shadow-xl shadow-primary/25 transform -rotate-3 transition-transform hover:rotate-0">
-              W
+              <HandCoins className="size-8" />
             </div>
           </Link>
           <h1 className="text-3xl font-bold tracking-tight text-primary font-headline">Welcome to Wava</h1>

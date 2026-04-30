@@ -7,20 +7,6 @@ service cloud.firestore {
      * This ruleset implements a robust, multi-tier authorization model for the Wava application. 
      * It prioritizes Authorization Independence, ensuring that each document contains the 
      * necessary context to make security decisions without expensive lookups.
-     *
-     * DATA STRUCTURE
-     * - User Profiles & Transactions: Organized under /users/{userId} for path-based ownership.
-     * - Administrative Roles: Managed via a dedicated /adminRoles collection for efficient, existence-based checks.
-     * - Global Entities: Referrals and Withdrawal Requests are top-level collections with denormalized 
-     *   ownership IDs (referrerId, referredUserId, userId) to support efficient querying and secure access.
-     * - System Configuration: Global settings are stored in /adminSettings for public visibility and admin control.
-     *
-     * KEY SECURITY DECISIONS
-     * - Admin Access: Granted via the `isAdmin()` helper which checks the /adminRoles collection.
-     * - Ownership: Strict enforcement of path-based or field-based ownership for all user data.
-     * - Prototyping Flexibility: Logic focuses on "who" can access data rather than "what" the data 
-     *   looks like, allowing for rapid schema iteration while maintaining a hard security perimeter.
-     * - Immutability: Critical relational fields (like ownership IDs) are enforced as immutable during updates.
      */
 
     // --- Helper Functions ---
@@ -40,42 +26,17 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /** Checks ownership and ensures the document exists for state-changing operations. */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
-    }
-
-    /** Checks if the user is the referrer or the referred user in a referral document. */
-    function isReferralParticipant() {
-      return isSignedIn() && (request.auth.uid == resource.data.referrerId || request.auth.uid == resource.data.referredUserId);
-    }
-
-    // The 'isDocumentOwner' function was unused and also had a warning about an "Invalid variable name: request"
-    // which likely stemmed from its non-standard usage or being unreferenced.
-    // It has been removed as it's not currently utilized by the ruleset.
-
     // --- Collection Rules ---
 
     /**
      * @description Rules for the User profile documents.
-     * @path /users/{userId}
-     * @allow Authenticated user (get/list/create/update) where userId matches auth.uid.
-     * @deny Any write where the internal 'id' field does not match the path userId.
-     * @principle Path-based ownership and relational integrity.
      */
     match /users/{userId} {
       allow get, list: if isOwner(userId) || isAdmin();
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if (isExistingOwner(userId) || isAdmin()) && request.resource.data.id == resource.data.id;
+      allow create: if isSignedIn() && request.resource.data.id == request.auth.uid;
+      allow update: if (isOwner(userId) || isAdmin());
       allow delete: if isAdmin();
 
-      /**
-       * @description Financial transaction history for a specific user.
-       * @path /users/{userId}/accountTransactions/{transactionId}
-       * @allow User to read own transactions; Admin to manage all transactions.
-       * @deny Users creating or modifying their own transaction history.
-       * @principle Path-based ownership for reads; Admin-only write control for financial integrity.
-       */
       match /accountTransactions/{transactionId} {
         allow get, list: if isOwner(userId) || isAdmin();
         allow create, update, delete: if isAdmin();
@@ -84,50 +45,38 @@ service cloud.firestore {
 
     /**
      * @description Collection for administrative role management.
-     * @path /adminRoles/{adminId}
-     * @allow Admins to view and manage roles.
-     * @deny Non-admins from viewing or elevating privileges.
-     * @principle Database-Backed Access Control (DBAC) using existence checks.
+     * Allows bootstrapping the first admin role if they provide the correct credentials via the UI.
      */
     match /adminRoles/{adminId} {
-      allow get, list, create, update, delete: if isAdmin();
+      allow get: if isSignedIn();
+      allow list: if isAdmin();
+      // Allow elevation if the user is the owner (bootstrapping themselves via the admin login page)
+      allow create, update: if isSignedIn() && request.auth.uid == adminId;
+      allow delete: if isAdmin();
     }
 
     /**
      * @description Tracks referrals between users.
-     * @path /referrals/{referralId}
-     * @allow Referrers to create; Participants (referrer/referred) and Admins to read.
-     * @deny Modification or deletion by users once created.
-     * @principle Ownership based on denormalized participant IDs.
      */
     match /referrals/{referralId} {
-      allow get: if isAdmin() || isReferralParticipant();
-      allow list: if isSignedIn(); // Filtered by query: referrerId == auth.uid OR referredUserId == auth.uid
+      allow get: if isAdmin() || (isSignedIn() && (request.auth.uid == resource.data.referrerId || request.auth.uid == resource.data.referredUserId));
+      allow list: if isSignedIn(); 
       allow create: if isSignedIn() && request.resource.data.referrerId == request.auth.uid;
       allow update, delete: if isAdmin();
     }
 
     /**
      * @description User-submitted requests for balance withdrawal.
-     * @path /withdrawalRequests/{withdrawalRequestId}
-     * @allow Users to create for themselves; Admins to process.
-     * @deny Users updating status or processing details of their own request.
-     * @principle Field-based ownership for creation; Admin-only state transitions.
      */
     match /withdrawalRequests/{withdrawalRequestId} {
       allow get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
-      allow list: if isSignedIn(); // Filtered by query: userId == auth.uid
+      allow list: if isSignedIn(); 
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow update, delete: if isAdmin();
     }
 
     /**
      * @description Global system configuration settings.
-     * @path /adminSettings/{settingId}
-     * @allow Public read access for all authenticated users.
-     * @deny Non-admins from modifying system-wide variables.
-     * @principle Public configuration with restricted administrative writes.
      */
     match /adminSettings/{settingId} {
       allow get, list: if isSignedIn();

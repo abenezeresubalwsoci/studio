@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -8,7 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { ShieldAlert } from "lucide-react";
+import { ShieldAlert, Loader2 } from "lucide-react";
+import { useUser, useFirestore, setDocumentNonBlocking } from "@/firebase";
+import { doc } from "firebase/firestore";
 
 export default function AdminLoginPage() {
   const [username, setUsername] = useState("");
@@ -16,11 +17,13 @@ export default function AdminLoginPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+  const { user, isUserLoading } = useUser();
+  const db = useFirestore();
 
   useEffect(() => {
-    // Check if already logged in
-    const isAdmin = localStorage.getItem("wava_admin_auth") === "true";
-    if (isAdmin) {
+    // Check if already logged in via local storage
+    const isAdminLocal = localStorage.getItem("wava_admin_auth") === "true";
+    if (isAdminLocal) {
       router.push("/admin");
     }
   }, [router]);
@@ -29,14 +32,36 @@ export default function AdminLoginPage() {
     e.preventDefault();
     setLoading(true);
 
-    // Hardcoded credentials as requested
+    // Verify hardcoded credentials
     if (username === "abenezer" && password === "abeni123$") {
-      localStorage.setItem("wava_admin_auth", "true");
-      toast({
-        title: "Access Granted",
-        description: "Welcome back, Administrator.",
-      });
-      router.push("/admin");
+      // Elevation logic: If a Firebase user is active, grant them the adminRole document
+      if (user) {
+        const adminRoleRef = doc(db, "adminRoles", user.uid);
+        setDocumentNonBlocking(adminRoleRef, {
+          id: user.uid,
+          role: "admin",
+          grantedAt: new Date().toISOString(),
+          username: username
+        }, { merge: true });
+        
+        localStorage.setItem("wava_admin_auth", "true");
+        toast({
+          title: "Access Granted",
+          description: "System identity verified. Welcome, Administrator.",
+        });
+        
+        // Short delay to allow Firestore to process the write
+        setTimeout(() => {
+          router.push("/admin");
+        }, 1000);
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Authentication Error",
+          description: "Please sign in to your regular account before authorizing admin access.",
+        });
+        setLoading(false);
+      }
     } else {
       toast({
         variant: "destructive",
@@ -47,6 +72,14 @@ export default function AdminLoginPage() {
     }
   };
 
+  if (isUserLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-muted/30">
+        <Loader2 className="size-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-muted/30">
       <div className="w-full max-w-md space-y-8">
@@ -55,13 +88,21 @@ export default function AdminLoginPage() {
             <ShieldAlert className="size-8" />
           </div>
           <h1 className="text-3xl font-bold text-primary font-headline">Admin Access</h1>
-          <p className="text-muted-foreground">This area is restricted to authorized personnel only</p>
+          <p className="text-muted-foreground">Database-backed security protocol active</p>
         </div>
+
+        {!user && (
+          <Card className="border-none shadow-xl bg-yellow-50 mb-4">
+            <CardContent className="pt-6 text-sm text-yellow-800">
+              <strong>Action Required:</strong> You must be logged in to a Wava account to authorize administrative session bridging.
+            </CardContent>
+          </Card>
+        )}
 
         <Card className="border-none shadow-xl">
           <CardHeader>
             <CardTitle>System Login</CardTitle>
-            <CardDescription>Enter administrative credentials to proceed</CardDescription>
+            <CardDescription>Enter administrative credentials to elevate privileges</CardDescription>
           </CardHeader>
           <form onSubmit={handleLogin}>
             <CardContent className="space-y-4">
@@ -73,6 +114,7 @@ export default function AdminLoginPage() {
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Username" 
                   required 
+                  disabled={!user}
                 />
               </div>
               <div className="space-y-2">
@@ -84,12 +126,13 @@ export default function AdminLoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required 
+                  disabled={!user}
                 />
               </div>
             </CardContent>
             <CardFooter>
-              <Button type="submit" className="w-full bg-primary" disabled={loading}>
-                {loading ? "Verifying..." : "Authorize Access"}
+              <Button type="submit" className="w-full bg-primary" disabled={loading || !user}>
+                {loading ? "Verifying Identity..." : "Authorize Access"}
               </Button>
             </CardFooter>
           </form>

@@ -107,25 +107,35 @@ export default function AdminPage() {
   const toggleUserActivation = (targetUser: any) => {
     const db = getFirestore();
     const userRef = doc(db, "users", targetUser.id);
-    const newStatus = !targetUser.isAccountActivated;
+    const wasActivated = targetUser.isAccountActivated;
+    const newStatus = !wasActivated;
     
     updateDocumentNonBlocking(userRef, { isAccountActivated: newStatus });
 
-    // Handle Referral Bonus on Activation
-    if (newStatus && targetUser.referrerId) {
+    // Handle Referral Bonus on Activation (Credit Referrer ONLY on first activation)
+    if (newStatus && !wasActivated && targetUser.referrerId) {
       const bonus = localSettings.referralBonusAmount || 100;
       const referrer = users?.find(u => u.referralCode === targetUser.referrerId);
       
       if (referrer) {
-        const referrerRef = doc(db, "users", referrer.id);
-        updateDocumentNonBlocking(referrerRef, {
-          balance: (referrer.balance || 0) + bonus
-        });
-        
-        toast({
-          title: "Referral Bonus Credited",
-          description: `${bonus} ETB awarded to referrer ${referrer.username}.`,
-        });
+        // Condition: Referrer must be activated themselves to earn
+        if (referrer.isAccountActivated) {
+          const referrerRef = doc(db, "users", referrer.id);
+          updateDocumentNonBlocking(referrerRef, {
+            balance: (referrer.balance || 0) + bonus
+          });
+          
+          toast({
+            title: "Referral Bonus Credited",
+            description: `${bonus} ETB awarded to active referrer ${referrer.username}.`,
+          });
+        } else {
+          toast({
+            variant: "destructive",
+            title: "Bonus Skipped",
+            description: `Referrer ${referrer.username} is not activated. No bonus paid.`,
+          });
+        }
       }
     }
 
@@ -153,16 +163,13 @@ export default function AdminPage() {
     const requestRef = doc(db, "withdrawalRequests", request.id);
     const userRef = doc(db, "users", request.userId);
     
-    // Find current user data from local state to be accurate
     const targetUser = users?.find(u => u.id === request.userId);
     
-    // 1. Mark as rejected
     updateDocumentNonBlocking(requestRef, { 
       status: "rejected", 
       processedDate: new Date().toISOString() 
     });
 
-    // 2. Refund balance
     if (targetUser) {
       updateDocumentNonBlocking(userRef, {
         balance: (targetUser.balance || 0) + (request.amount || 0)

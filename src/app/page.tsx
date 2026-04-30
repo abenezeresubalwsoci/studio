@@ -97,7 +97,7 @@ function Dashboard({ user, userData, settings, referrals }: any) {
 
   return (
     <div className="w-full min-h-screen bg-background page-transition">
-      <div className="w-full px-8 sm:px-16 py-12 space-y-16">
+      <div className="w-full px-8 sm:px-16 py-12 space-y-12">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <BalanceCard 
             balance={userData.balance || 0} 
@@ -111,19 +111,19 @@ function Dashboard({ user, userData, settings, referrals }: any) {
 
         {/* Activation Alert */}
         {!userData.isAccountActivated && (
-          <Alert className="bg-primary/5 border-primary/20 rounded-[40px] p-8 border-4 shadow-xl max-w-5xl mx-auto">
-            <AlertCircle className="size-8 text-primary mb-4" />
-            <AlertTitle className="text-2xl font-black uppercase tracking-tighter mb-2">Integrity Check Required</AlertTitle>
-            <AlertDescription className="text-base font-medium opacity-80 space-y-4">
-              <p>Your account is in a pre-verified state. To unlock high-frequency withdrawals, please complete the initial integrity deposit.</p>
-              <div className="flex flex-wrap gap-4">
-                <div className="bg-white/50 px-5 py-3 rounded-[20px] border-2 border-primary/10">
-                  <span className="text-[9px] font-black uppercase block opacity-50 tracking-widest mb-1">Activation Fee</span>
-                  <span className="font-black text-xl text-primary">{settings?.activationDepositAmount || 300} ETB</span>
+          <Alert className="bg-primary/5 border-primary/20 rounded-[32px] p-6 border-2 shadow-xl max-w-3xl mx-auto">
+            <AlertCircle className="size-6 text-primary mb-3" />
+            <AlertTitle className="text-xl font-black uppercase tracking-tighter mb-1">Integrity Check Required</AlertTitle>
+            <AlertDescription className="text-sm font-medium opacity-80 space-y-3">
+              <p>Your account is in a pre-verified state. To unlock withdrawals, please complete the integrity deposit.</p>
+              <div className="flex flex-wrap gap-3">
+                <div className="bg-white/50 px-4 py-2 rounded-xl border border-primary/10">
+                  <span className="text-[8px] font-black uppercase block opacity-50 tracking-widest mb-0.5">Activation Fee</span>
+                  <span className="font-black text-lg text-primary">{settings?.activationDepositAmount || 300} ETB</span>
                 </div>
-                <div className="bg-white/50 px-5 py-3 rounded-[20px] border-2 border-primary/10">
-                  <span className="text-[9px] font-black uppercase block opacity-50 tracking-widest mb-1">Telebirr Number</span>
-                  <span className="font-black text-xl text-primary">{settings?.telebirrDepositNumber || "PENDING"}</span>
+                <div className="bg-white/50 px-4 py-2 rounded-xl border border-primary/10">
+                  <span className="text-[8px] font-black uppercase block opacity-50 tracking-widest mb-0.5">Telebirr Number</span>
+                  <span className="font-black text-lg text-primary">{settings?.telebirrDepositNumber || "PENDING"}</span>
                 </div>
               </div>
             </AlertDescription>
@@ -131,75 +131,75 @@ function Dashboard({ user, userData, settings, referrals }: any) {
         )}
 
         {/* Withdrawal Section */}
-        <section className="w-full max-w-5xl mx-auto space-y-8">
-          <div className="space-y-2">
-            <h2 className="text-4xl font-black text-primary font-headline uppercase italic tracking-tighter">Liquidate Assets</h2>
-            <p className="text-muted-foreground text-lg font-medium">Transfer your verified commissions to your Telebirr wallet.</p>
+        <section className="w-full max-w-3xl mx-auto space-y-4">
+          <div className="space-y-1">
+            <h2 className="text-2xl font-black text-primary font-headline uppercase italic tracking-tighter">Liquidate Assets</h2>
+            <p className="text-muted-foreground text-sm font-medium">Transfer your verified commissions to Telebirr.</p>
           </div>
 
-          <Card className="border-none shadow-xl rounded-[40px] overflow-hidden bg-white">
+          <Card className="border-none shadow-xl rounded-[32px] overflow-hidden bg-white">
             <div className="grid lg:grid-cols-2">
-              <div className="bg-primary text-primary-foreground p-10 flex flex-col justify-between">
-                <div className="space-y-6">
-                  <div className="size-16 rounded-2xl bg-white/10 flex items-center justify-center">
-                    <Wallet className="size-8" />
+              <div className="bg-primary text-primary-foreground p-6 flex flex-col justify-between">
+                <div className="space-y-4">
+                  <div className="size-12 rounded-xl bg-white/10 flex items-center justify-center">
+                    <Wallet className="size-6" />
                   </div>
-                  <h3 className="text-4xl font-black uppercase italic tracking-tighter leading-none">Instant <br/>Payouts</h3>
-                  <p className="text-lg opacity-70 font-medium">Secure Telebirr channel active. Minimum requirement: 300 ETB.</p>
+                  <h3 className="text-2xl font-black uppercase italic tracking-tighter leading-none">Instant <br/>Payouts</h3>
+                  <p className="text-sm opacity-70 font-medium">Telebirr channel active. Min: 300 ETB.</p>
                 </div>
-                <div className="pt-8">
-                  <div className="inline-flex items-center gap-3 text-[10px] font-black uppercase tracking-widest bg-white/10 p-3 rounded-xl border border-white/10">
-                    <Smartphone className="size-4" /> Telebirr Fulfillment
+                <div className="pt-6">
+                  <div className="inline-flex items-center gap-2 text-[8px] font-black uppercase tracking-widest bg-white/10 p-2 rounded-lg border border-white/10">
+                    <Smartphone className="size-3" /> Telebirr Fulfillment
                   </div>
                 </div>
               </div>
               
-              <CardContent className="p-10 space-y-8">
-                <form onSubmit={handleWithdrawal} className="space-y-6">
-                  <div className="space-y-3">
-                    <Label className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.3em]">Beneficiary Name</Label>
+              <CardContent className="p-6 space-y-4">
+                <form onSubmit={handleWithdrawal} className="space-y-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.2em]">Beneficiary Name</Label>
                     <Input 
                       placeholder="Full Name as per ID" 
                       value={accountName}
                       onChange={(e) => setAccountName(e.target.value)}
                       required 
-                      className="h-12 text-base font-bold rounded-[14px] border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-4"
+                      className="h-10 text-sm font-bold rounded-xl border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-3"
                     />
                   </div>
 
-                  <div className="space-y-3">
-                    <Label className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.3em]">Telebirr Number</Label>
+                  <div className="space-y-1.5">
+                    <Label className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.2em]">Telebirr Number</Label>
                     <Input 
                       placeholder="0911XXXXXX" 
                       value={accountNumber}
                       onChange={(e) => setAccountNumber(e.target.value)}
                       required 
-                      className="h-12 text-base font-bold rounded-[14px] border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-4"
+                      className="h-10 text-sm font-bold rounded-xl border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-3"
                     />
                   </div>
 
-                  <div className="space-y-3">
-                    <Label className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.3em]">Volume (ETB)</Label>
+                  <div className="space-y-1.5">
+                    <Label className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.2em]">Volume (ETB)</Label>
                     <div className="relative">
                       <Input 
                         type="number" 
-                        placeholder="300.00" 
+                        placeholder="300" 
                         value={amount}
                         onChange={(e) => setAmount(e.target.value)}
                         required 
                         min="300"
-                        className="h-16 text-2xl font-black rounded-[14px] border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-4"
+                        className="h-12 text-lg font-black rounded-xl border-2 border-muted bg-muted/20 focus:bg-white focus:border-primary px-3"
                       />
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 font-black text-muted-foreground text-lg opacity-40">ETB</div>
+                      <div className="absolute right-3 top-1/2 -translate-y-1/2 font-black text-muted-foreground text-sm opacity-40">ETB</div>
                     </div>
                   </div>
 
                   <Button 
                     type="submit" 
-                    className="w-full h-16 text-xl font-black rounded-[18px] shadow-lg shadow-primary/30 transition-all hover:scale-[1.01] active:scale-95 uppercase italic"
+                    className="w-full h-12 text-lg font-black rounded-xl shadow-lg shadow-primary/30 transition-all hover:scale-[1.01] active:scale-95 uppercase italic"
                     disabled={isSubmitting || (userData.balance || 0) < 300 || !userData.isAccountActivated}
                   >
-                    {isSubmitting ? <Loader2 className="animate-spin mr-3 size-5" /> : "EXECUTE WITHDRAWAL"}
+                    {isSubmitting ? <Loader2 className="animate-spin mr-2 size-4" /> : "EXECUTE"}
                   </Button>
                 </form>
               </CardContent>

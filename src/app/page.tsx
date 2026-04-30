@@ -1,8 +1,10 @@
+
 "use client";
 
 import { Navbar } from "@/components/navbar";
 import { BalanceCard } from "@/components/dashboard/balance-card";
 import { ReferralCard } from "@/components/dashboard/referral-card";
+import { ActivationBanner } from "@/components/dashboard/activation-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -107,6 +109,8 @@ function Dashboard({ user, userData, settings, referrals }: any) {
             referralCode={userData.referralCode || user.uid.substring(0, 4).toUpperCase()} 
           />
         </div>
+
+        <ActivationBanner isActive={userData.isAccountActivated} />
 
         <section className="max-w-md mx-auto space-y-6">
           <div className="text-center space-y-2">

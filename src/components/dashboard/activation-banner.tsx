@@ -2,7 +2,7 @@
 "use client";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Info, Copy, Check, Smartphone } from "lucide-react";
+import { Info, Copy, Check, Smartphone, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -38,10 +38,10 @@ export function ActivationBanner({ isActive }: ActivationBannerProps) {
         
         <div className="flex-1 space-y-2">
           <AlertTitle className="text-2xl font-black uppercase italic tracking-tighter text-accent">
-            Account Activation Required
+            Deposit 300 Birr to Activate
           </AlertTitle>
           <AlertDescription className="text-lg font-medium text-foreground/80 leading-tight">
-            Deposit <span className="font-black text-accent">300 Birr</span> to the Telebirr account below to unlock your referral commissions and enable withdrawals.
+            Please deposit <span className="font-black text-accent">300 Birr</span> to the Telebirr account below to unlock your referral commissions.
           </AlertDescription>
         </div>
       </div>
@@ -71,9 +71,14 @@ export function ActivationBanner({ isActive }: ActivationBannerProps) {
         </div>
       </div>
       
-      <p className="mt-6 text-[10px] text-center font-black uppercase tracking-widest text-muted-foreground/50">
-        Verification typically completes within 2-4 hours after deposit.
-      </p>
+      <div className="mt-8 p-6 rounded-2xl bg-white/50 border-2 border-dashed border-primary/20 flex flex-col items-center text-center gap-3">
+        <div className="flex items-center gap-2 text-primary font-black uppercase tracking-tighter">
+          <Send className="size-4" /> Proof of Payment
+        </div>
+        <p className="text-sm font-bold text-muted-foreground">
+          Send proof like screen shot on telegram username <span className="text-primary font-black">@Wava_support</span>
+        </p>
+      </div>
     </Alert>
   );
 }

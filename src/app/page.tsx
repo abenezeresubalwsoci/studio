@@ -1,10 +1,10 @@
-
 "use client";
 
 import { Navbar } from "@/components/navbar";
 import { BalanceCard } from "@/components/dashboard/balance-card";
 import { ReferralCard } from "@/components/dashboard/referral-card";
 import { ActivationBanner } from "@/components/dashboard/activation-banner";
+import { ActivationPopup } from "@/components/dashboard/activation-popup";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -99,6 +99,8 @@ function Dashboard({ user, userData, settings, referrals }: any) {
 
   return (
     <div className="w-full min-h-screen bg-background pt-24 pb-32 px-4 md:px-16 page-transition">
+      <ActivationPopup isActive={userData.isAccountActivated} />
+      
       <div className="max-w-7xl mx-auto space-y-12">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <BalanceCard 
@@ -111,7 +113,7 @@ function Dashboard({ user, userData, settings, referrals }: any) {
           />
         </div>
 
-        {/* Activation Warning Alert under Balance Section */}
+        {/* Inline Activation Warning Alert */}
         {!userData.isAccountActivated && (
           <div className="max-w-4xl mx-auto w-full">
             <ActivationBanner isActive={userData.isAccountActivated} />

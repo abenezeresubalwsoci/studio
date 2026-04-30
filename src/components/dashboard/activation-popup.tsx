@@ -64,10 +64,6 @@ export function ActivationPopup({ isActive }: ActivationPopupProps) {
         </div>
 
         <div className="p-8 space-y-6">
-          <p className="text-lg font-medium text-foreground/80 leading-tight">
-            To unlock your referral earnings and enable withdrawals, please deposit <span className="font-black text-primary">300 Birr</span> to the Telebirr account below.
-          </p>
-
           <div className="space-y-4">
             <div className="bg-muted/30 rounded-2xl p-5 flex items-center justify-between border-2 border-transparent">
               <div>

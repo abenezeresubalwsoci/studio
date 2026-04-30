@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, User, LogOut, Wallet, Sparkles } from "lucide-react";
+import { Home, User, LogOut, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/firebase";
@@ -13,7 +13,6 @@ export function Navbar() {
 
   const navItems = user ? [
     { label: "DASHBOARD", href: "/", icon: Home },
-    { label: "CASH OUT", href: "/withdrawals", icon: Wallet },
     { label: "PROFILE", href: "/profile", icon: User },
   ] : [
     { label: "HOME", href: "/", icon: Home },
@@ -26,33 +25,33 @@ export function Navbar() {
   return (
     <>
       {/* Top Navbar - Desktop & Brand Identity */}
-      <nav className="fixed top-0 left-0 right-0 z-50 h-20 w-full px-8 md:px-16 flex items-center justify-between bg-white/90 backdrop-blur-2xl border-b border-primary/5 shadow-sm">
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="size-11 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground font-black shadow-xl shadow-primary/30 transition-all group-hover:scale-110 group-hover:rotate-3">
+      <nav className="fixed top-0 left-0 right-0 z-50 h-24 w-full px-8 md:px-16 flex items-center justify-between bg-white/95 backdrop-blur-3xl border-b border-primary/10 shadow-sm">
+        <Link href="/" className="flex items-center gap-4 group">
+          <div className="size-14 rounded-[20px] bg-primary flex items-center justify-center text-primary-foreground font-black shadow-2xl shadow-primary/40 transition-all group-hover:scale-110 group-hover:rotate-3">
             W
           </div>
-          <span className="text-3xl font-black font-headline text-primary tracking-tighter uppercase italic">Wava</span>
+          <span className="text-4xl font-black font-headline text-primary tracking-tighter uppercase italic">Wava</span>
         </Link>
 
         {/* Desktop Navigation Links */}
-        <div className="hidden md:flex items-center gap-2">
+        <div className="hidden md:flex items-center gap-4">
           {navItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "px-8 py-2.5 text-[10px] font-black tracking-[0.2em] rounded-full transition-all flex items-center gap-2.5",
+                "px-10 py-3.5 text-xs font-black tracking-[0.3em] rounded-2xl transition-all flex items-center gap-3",
                 pathname === item.href 
                   ? "bg-primary text-primary-foreground shadow-2xl shadow-primary/40 scale-105" 
                   : "text-muted-foreground hover:bg-primary/5 hover:text-primary"
               )}
             >
-              <item.icon className="size-4" />
+              <item.icon className="size-5" />
               <span>{item.label}</span>
             </Link>
           ))}
           {user && (
-            <Button variant="ghost" size="sm" className="ml-8 text-destructive hover:bg-destructive/10 rounded-full font-black text-[10px] tracking-[0.2em]" asChild>
+            <Button variant="ghost" size="sm" className="ml-10 text-destructive hover:bg-destructive/10 rounded-2xl font-black text-xs tracking-[0.3em] px-8 h-12" asChild>
               <Link href="/login">LOGOUT</Link>
             </Button>
           )}
@@ -61,7 +60,7 @@ export function Navbar() {
         {/* Mobile Header Icons (Right side) */}
         {!user && (
           <div className="md:hidden">
-            <Button size="sm" className="rounded-full font-black text-[10px] tracking-widest px-6 h-10 shadow-lg shadow-primary/20" asChild>
+            <Button size="sm" className="rounded-2xl font-black text-xs tracking-widest px-8 h-12 shadow-2xl shadow-primary/30" asChild>
               <Link href="/login">SIGN IN</Link>
             </Button>
           </div>
@@ -70,43 +69,36 @@ export function Navbar() {
 
       {/* Premium Bottom Dock - Mobile Only */}
       {user && (
-        <nav className="md:hidden fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-white/95 backdrop-blur-3xl border border-white/50 flex items-center justify-between w-[90%] max-w-[420px] h-20 px-2 rounded-[32px] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.3)] ring-1 ring-black/5 animate-in slide-in-from-bottom-10 duration-700">
+        <nav className="md:hidden fixed bottom-10 left-1/2 -translate-x-1/2 z-50 bg-white/95 backdrop-blur-3xl border border-white/50 flex items-center justify-around w-[95%] max-w-[500px] h-24 px-4 rounded-[40px] shadow-[0_40px_80px_-20px_rgba(163,126,41,0.5)] ring-1 ring-black/5 animate-in slide-in-from-bottom-10 duration-700">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
-            const isCenter = item.label === "CASH OUT";
             
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-1.5 flex-1 h-full transition-all relative",
+                  "flex flex-col items-center justify-center gap-2 flex-1 h-full transition-all relative",
                   isActive ? "text-primary" : "text-muted-foreground opacity-40"
                 )}
               >
                 <div className={cn(
-                  "transition-all duration-500 flex items-center justify-center",
-                  isCenter 
-                    ? isActive 
-                      ? "size-14 bg-primary text-white rounded-2xl -translate-y-6 shadow-2xl shadow-primary/40 ring-4 ring-white" 
-                      : "size-14 bg-primary/10 text-primary rounded-2xl -translate-y-2 border-2 border-primary/20"
-                    : isActive 
-                      ? "size-12 bg-primary/10 rounded-xl" 
-                      : "size-12 rounded-xl"
+                  "transition-all duration-500 flex items-center justify-center size-14",
+                  isActive ? "bg-primary/10 rounded-[20px]" : "rounded-[20px]"
                 )}>
                   <item.icon className={cn(
-                    isCenter ? "size-7" : "size-6",
+                    "size-8",
                     isActive ? "stroke-[3px]" : "stroke-[2px]"
                   )} />
                 </div>
                 <span className={cn(
-                  "text-[8px] font-black uppercase tracking-[0.2em] transition-all",
-                  isCenter && isActive ? "opacity-100 -translate-y-4" : isCenter ? "opacity-0" : "opacity-100"
+                  "text-[10px] font-black uppercase tracking-[0.2em] transition-all",
+                  isActive ? "opacity-100" : "opacity-0"
                 )}>
                   {item.label}
                 </span>
-                {isActive && !isCenter && (
-                  <div className="absolute bottom-2 size-1 rounded-full bg-primary" />
+                {isActive && (
+                  <div className="absolute bottom-3 size-1.5 rounded-full bg-primary" />
                 )}
               </Link>
             );

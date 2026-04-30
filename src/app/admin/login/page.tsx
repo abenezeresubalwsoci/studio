@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,14 +19,6 @@ export default function AdminLoginPage() {
   const { toast } = useToast();
   const { user, isUserLoading } = useUser();
   const db = useFirestore();
-
-  useEffect(() => {
-    // Check if already logged in via local storage
-    const isAdminLocal = localStorage.getItem("wava_admin_auth") === "true";
-    if (isAdminLocal) {
-      router.push("/admin");
-    }
-  }, [router]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();

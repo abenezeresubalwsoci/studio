@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Landmark, Search, LogOut, Loader2, DollarSign, Phone, Activity, ShieldCheck, User } from "lucide-react";
+import { Users, Landmark, Search, LogOut, Loader2, DollarSign, Phone, Activity, ShieldCheck } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
@@ -116,6 +116,11 @@ export default function AdminPage() {
     router.push("/admin/login");
   };
 
+  const resetAndLogin = () => {
+    localStorage.removeItem("wava_admin_auth");
+    router.push("/admin/login");
+  };
+
   const filteredUsers = users?.filter(u => 
     u.username?.toLowerCase().includes(searchQuery.toLowerCase()) || 
     u.email?.toLowerCase().includes(searchQuery.toLowerCase())
@@ -137,7 +142,7 @@ export default function AdminPage() {
         <ShieldCheck className="size-16 text-primary animate-pulse" />
         <h2 className="text-2xl font-bold uppercase tracking-tighter italic">Access Verification Pending</h2>
         <p className="text-muted-foreground max-w-sm">Your account identity is not yet recognized by the database. Please use the Admin Login to elevate your permissions.</p>
-        <Button size="lg" onClick={() => router.push("/admin/login")} className="rounded-2xl font-black uppercase">Go to Admin Login</Button>
+        <Button size="lg" onClick={resetAndLogin} className="rounded-2xl font-black uppercase">Go to Admin Login</Button>
       </div>
     );
   }

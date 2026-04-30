@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Landmark, User, LogOut, Menu, X } from "lucide-react";
+import { Home, Landmark, User, LogOut, Menu, X, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -24,16 +24,18 @@ export function Navbar() {
   ];
 
   const isAdminPath = pathname.startsWith('/admin');
+  if (isAdminPath) return null;
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 glass-card border-b-0 h-16 w-full">
-      <div className="w-full flex h-full items-center justify-between px-6">
+    <>
+      {/* Top Navbar - Desktop & Brand Logo */}
+      <nav className="fixed top-0 left-0 right-0 z-50 glass-card border-b-0 h-16 w-full px-6 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 group">
           <div className="size-9 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground font-black shadow-lg shadow-primary/25 transition-transform group-hover:scale-110">W</div>
           <span className="text-2xl font-black font-headline text-primary tracking-tighter">Wava</span>
         </Link>
 
-        {/* Desktop Navigation */}
+        {/* Desktop Navigation Links */}
         <div className="hidden md:flex items-center gap-1">
           {navItems.map((item) => (
             <Link
@@ -57,46 +59,41 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile Menu Trigger */}
-        <button 
-          className="md:hidden p-2 text-primary"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        >
-          {isMobileMenuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
-        </button>
-      </div>
-
-      {/* Mobile Menu Overlay */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 top-16 bg-background/95 backdrop-blur-xl z-40 p-4 animate-in slide-in-from-top-4 duration-300">
-          <div className="flex flex-col gap-2">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={cn(
-                  "flex items-center gap-3 p-4 text-lg font-bold rounded-2xl",
-                  pathname === item.href ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" : "bg-white border"
-                )}
-              >
-                <item.icon className="size-5" />
-                <span>{item.label}</span>
-              </Link>
-            ))}
-            {user && (
-              <Button 
-                variant="destructive" 
-                size="lg" 
-                className="mt-4 rounded-2xl font-bold h-14" 
-                asChild
-              >
-                <Link href="/login">Sign Out</Link>
-              </Button>
-            )}
+        {/* Mobile Header Icons (Right side) */}
+        {!user && (
+          <div className="md:hidden">
+            <Button size="sm" className="rounded-full font-bold" asChild>
+              <Link href="/login">Sign In</Link>
+            </Button>
           </div>
-        </div>
+        )}
+      </nav>
+
+      {/* Bottom Navigation Bar - Mobile Only */}
+      {user && (
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-t flex items-center justify-around h-20 px-2 pb-safe shadow-[0_-4px_20px_-10px_rgba(0,0,0,0.1)]">
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex flex-col items-center justify-center gap-1 w-full h-full transition-all",
+                pathname === item.href 
+                  ? "text-primary" 
+                  : "text-muted-foreground opacity-60"
+              )}
+            >
+              <div className={cn(
+                "p-2 rounded-2xl transition-all",
+                pathname === item.href ? "bg-primary/10" : ""
+              )}>
+                <item.icon className={cn("size-6", pathname === item.href ? "fill-primary/10" : "")} />
+              </div>
+              <span className="text-[10px] font-black uppercase tracking-widest">{item.label}</span>
+            </Link>
+          ))}
+        </nav>
       )}
-    </nav>
+    </>
   );
 }

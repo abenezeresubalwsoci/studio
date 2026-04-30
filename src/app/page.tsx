@@ -30,33 +30,6 @@ function Dashboard({ user, userData, settings, referrals }: any) {
             referralCode={user.uid.substring(0, 8).toUpperCase()} 
           />
         </div>
-
-        <section className="space-y-12 pb-32">
-          <h2 className="text-4xl font-black font-headline text-primary uppercase tracking-tighter italic border-l-8 border-primary pl-8">Network Insights</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-            <div className="p-12 rounded-[60px] bg-white border-2 border-primary/5 shadow-2xl hover:shadow-[0_40px_80px_-20px_rgba(163,126,41,0.2)] transition-all duration-700 group">
-              <div className="size-20 rounded-[30px] bg-primary/10 flex items-center justify-center mb-10 transition-transform group-hover:scale-110 group-hover:rotate-6">
-                <TrendingUp className="size-10 text-primary" />
-              </div>
-              <h3 className="font-black text-3xl mb-4 uppercase tracking-tighter italic text-primary">High Yield</h3>
-              <p className="text-muted-foreground text-xl font-medium leading-relaxed">Secure {settings?.referralBonusAmount || 100} ETB for every verified connection. Infinite scale.</p>
-            </div>
-            <div className="p-12 rounded-[60px] bg-white border-2 border-primary/5 shadow-2xl hover:shadow-[0_40px_80px_-20px_rgba(163,126,41,0.2)] transition-all duration-700 group">
-              <div className="size-20 rounded-[30px] bg-accent/10 flex items-center justify-center mb-10 transition-transform group-hover:scale-110 group-hover:rotate-6">
-                <Users className="size-10 text-accent" />
-              </div>
-              <h3 className="font-black text-3xl mb-4 uppercase tracking-tighter italic text-accent">Elite Hub</h3>
-              <p className="text-muted-foreground text-xl font-medium leading-relaxed">Join 15,000+ top-tier partners across the global Wava network.</p>
-            </div>
-            <div className="p-12 rounded-[60px] bg-white border-2 border-primary/5 shadow-2xl hover:shadow-[0_40px_80px_-20px_rgba(163,126,41,0.2)] transition-all duration-700 group">
-              <div className="size-20 rounded-[30px] bg-orange-500/10 flex items-center justify-center mb-10 transition-transform group-hover:scale-110 group-hover:rotate-6">
-                <ShieldCheck className="size-10 text-orange-600" />
-              </div>
-              <h3 className="font-black text-3xl mb-4 uppercase tracking-tighter italic text-orange-600">Zero Trust</h3>
-              <p className="text-muted-foreground text-xl font-medium leading-relaxed">Encrypted ledger ensures 100% accurate commission tracking and distribution.</p>
-            </div>
-          </div>
-        </section>
       </div>
     </div>
   );

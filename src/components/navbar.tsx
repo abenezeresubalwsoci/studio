@@ -26,8 +26,14 @@ export function Navbar() {
   if (isAdminPath) return null;
 
   const handleLogout = async () => {
-    await auth.signOut();
-    router.push("/login");
+    try {
+      await auth.signOut();
+      router.push("/login");
+    } catch (error) {
+      console.error("Logout failed:", error);
+      // Fallback redirect even if signOut fails (e.g. session already expired)
+      router.push("/login");
+    }
   };
 
   return (
@@ -114,6 +120,7 @@ export function Navbar() {
               );
             })}
             <button
+              type="button"
               onClick={handleLogout}
               className="flex flex-col items-center justify-center gap-1 flex-1 h-full text-destructive/60 hover:text-destructive transition-all"
             >

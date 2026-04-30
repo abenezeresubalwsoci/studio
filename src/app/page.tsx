@@ -19,9 +19,6 @@ function Dashboard({ user, userData, settings, referrals }: any) {
             <h1 className="text-6xl md:text-8xl font-black text-primary font-headline tracking-tighter uppercase italic">
               DASHBOARD
             </h1>
-            <p className="text-muted-foreground text-2xl font-medium max-w-2xl leading-tight">
-              Real-time monitor of your network expansion and asset accumulation.
-            </p>
           </div>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-4 px-8 py-4 rounded-[24px] bg-primary/10 text-primary text-sm font-black border-2 border-primary/20 shadow-2xl shadow-primary/10">

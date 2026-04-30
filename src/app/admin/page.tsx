@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Navbar } from "@/components/navbar";
@@ -8,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Landmark, Search, LogOut, Loader2, DollarSign, Phone, Activity, ShieldCheck } from "lucide-react";
+import { Users, Landmark, Search, LogOut, Loader2, DollarSign, Phone, Activity, ShieldCheck, AlertCircle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
@@ -18,18 +19,11 @@ import { collection, getFirestore, query, orderBy, doc } from "firebase/firestor
 export default function AdminPage() {
   const { toast } = useToast();
   const router = useRouter();
-  const { user } = useUser();
+  const { user, isUserLoading: isAuthLoading } = useUser();
   const [isLocalAuthorized, setIsLocalAuthorized] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const adminRoleRef = useMemoFirebase(() => {
-    if (!user) return null;
-    const db = getFirestore();
-    return doc(db, "adminRoles", user.uid);
-  }, [user]);
-
-  const { data: adminRole, isLoading: isCheckingAdmin } = useDoc(adminRoleRef);
-
+  // 1. Initial Local Auth Check
   useEffect(() => {
     const localAuth = localStorage.getItem("wava_admin_auth");
     if (localAuth === "true") {
@@ -39,6 +33,16 @@ export default function AdminPage() {
     }
   }, [router]);
 
+  // 2. Fetch Admin Role from Firestore
+  const adminRoleRef = useMemoFirebase(() => {
+    if (!user) return null;
+    const db = getFirestore();
+    return doc(db, "adminRoles", user.uid);
+  }, [user]);
+
+  const { data: adminRole, isLoading: isCheckingAdmin, error: adminRoleError } = useDoc(adminRoleRef);
+
+  // 3. Fetch Settings
   const settingsRef = useMemoFirebase(() => {
     const db = getFirestore();
     return doc(db, "adminSettings", "global");
@@ -61,6 +65,7 @@ export default function AdminPage() {
     }
   }, [settings]);
 
+  // 4. Fetch Data Queries (Only if adminRole is verified)
   const usersQuery = useMemoFirebase(() => {
     if (!adminRole) return null;
     const db = getFirestore();
@@ -116,19 +121,13 @@ export default function AdminPage() {
     router.push("/admin/login");
   };
 
-  const resetAndLogin = () => {
-    localStorage.removeItem("wava_admin_auth");
-    router.push("/admin/login");
-  };
-
   const filteredUsers = users?.filter(u => 
     u.username?.toLowerCase().includes(searchQuery.toLowerCase()) || 
     u.email?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  if (!isLocalAuthorized) return null;
-
-  if (isCheckingAdmin) {
+  // Loading States
+  if (!isLocalAuthorized || isAuthLoading || isCheckingAdmin) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Loader2 className="size-12 animate-spin text-primary" />
@@ -136,13 +135,29 @@ export default function AdminPage() {
     );
   }
 
+  // Not Logged into Firebase
+  if (!user) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4 text-center space-y-6">
+        <AlertCircle className="size-16 text-destructive" />
+        <h2 className="text-2xl font-black uppercase italic tracking-tighter">Identity Required</h2>
+        <p className="text-muted-foreground max-w-sm">You must be signed in to your Wava account to access the administrative layer.</p>
+        <Button size="lg" onClick={() => router.push("/login")} className="rounded-2xl font-black uppercase">Go to Login</Button>
+      </div>
+    );
+  }
+
+  // Identity not verified as Admin in Firestore
   if (!adminRole) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4 text-center space-y-4">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4 text-center space-y-6">
         <ShieldCheck className="size-16 text-primary animate-pulse" />
-        <h2 className="text-2xl font-bold uppercase tracking-tighter italic">Access Verification Pending</h2>
-        <p className="text-muted-foreground max-w-sm">Your account identity is not yet recognized by the database. Please use the Admin Login to elevate your permissions.</p>
-        <Button size="lg" onClick={resetAndLogin} className="rounded-2xl font-black uppercase">Go to Admin Login</Button>
+        <h2 className="text-2xl font-black uppercase tracking-tighter italic">Access Verification Pending</h2>
+        <p className="text-muted-foreground max-w-sm">Your account identity is not yet recognized as an administrator in our database.</p>
+        <div className="flex flex-col gap-4 w-full max-w-xs">
+          <Button size="lg" onClick={() => router.push("/admin/login")} className="rounded-2xl font-black uppercase">Authenticate Identity</Button>
+          <Button variant="ghost" onClick={handleLogout} className="text-xs uppercase font-black opacity-40">Cancel Attempt</Button>
+        </div>
       </div>
     );
   }
@@ -178,7 +193,7 @@ export default function AdminPage() {
             { label: "Total Members", value: users?.length || 0, icon: Users, color: "bg-primary/10 text-primary" },
             { label: "Active Network", value: users?.filter(u => u.isAccountActivated).length || 0, icon: Activity, color: "bg-green-500/10 text-green-600" },
             { label: "Pending Payouts", value: withdrawals?.filter(w => w.status === 'pending').length || 0, icon: Landmark, color: "bg-accent/10 text-accent" },
-            { label: "Total Volume", value: withdrawals?.filter(w => w.status === 'completed').reduce((acc, curr) => acc + (curr.amount || 0), 0).toLocaleString() + " ETB", icon: DollarSign, color: "bg-orange-500/10 text-orange-600" }
+            { label: "Total Volume", value: (withdrawals?.filter(w => w.status === 'completed').reduce((acc, curr) => acc + (curr.amount || 0), 0) || 0).toLocaleString() + " ETB", icon: DollarSign, color: "bg-orange-500/10 text-orange-600" }
           ].map((stat, i) => (
             <Card key={i} className="border-none shadow-xl rounded-[32px] overflow-hidden group hover:scale-[1.02] transition-transform">
               <CardContent className="p-8 flex items-center gap-6">

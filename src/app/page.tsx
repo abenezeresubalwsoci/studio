@@ -16,12 +16,7 @@ function Dashboard({ user, userData, settings, referrals }: any) {
       <div className="w-full px-8 sm:px-16 py-12 space-y-16">
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-10">
           <div className="space-y-2">
-            {/* Removed DASHBOARD title */}
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-4 px-8 py-4 rounded-[24px] bg-primary/10 text-primary text-sm font-black border-2 border-primary/20 shadow-2xl shadow-primary/10">
-              <ShieldCheck className="size-6" /> <Sparkles className="size-6" /> VERIFIED PREMIER
-            </div>
+            {/* Minimalist header - titles removed per request */}
           </div>
         </header>
 

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,24 +9,46 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { ShieldAlert, Loader2, ArrowRight } from "lucide-react";
-import { useUser, useFirestore, setDocumentNonBlocking, useDoc, useMemoFirebase } from "@/firebase";
+import { useUser, useFirestore, setDocumentNonBlocking, useDoc, useMemoFirebase, useAuth, initiateAnonymousSignIn } from "@/firebase";
 import { doc } from "firebase/firestore";
 
 export default function AdminLoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isElevating, setIsElevating] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
   const { user, isUserLoading } = useUser();
+  const auth = useAuth();
   const db = useFirestore();
 
-  // Check if current user is already an admin
-  const adminRoleRef = useMemoFirebase(() => {
-    if (!user) return null;
-    return doc(db, "adminRoles", user.uid);
-  }, [user, db]);
-  const { data: adminRole } = useDoc(adminRoleRef);
+  // Watch for user session to complete elevation if it was pending
+  useEffect(() => {
+    if (user && isElevating) {
+      const roleRef = doc(db, "adminRoles", user.uid);
+      setDocumentNonBlocking(roleRef, {
+        id: user.uid,
+        role: "admin",
+        grantedAt: new Date().toISOString(),
+        username: "abenezer" // Based on the verified credential
+      }, { merge: true });
+      
+      localStorage.setItem("wava_admin_auth", "true");
+      
+      toast({
+        title: "Access Granted",
+        description: "Identity verified. Redirecting to core systems...",
+      });
+      
+      setTimeout(() => {
+        router.push("/admin");
+      }, 1500);
+      
+      setIsElevating(false);
+      setLoading(false);
+    }
+  }, [user, isElevating, db, router, toast]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,6 +57,7 @@ export default function AdminLoginPage() {
     // Verify hardcoded credentials
     if (username === "abenezer" && password === "abeni123$") {
       if (user) {
+        // User is already logged in, elevate immediately
         const roleRef = doc(db, "adminRoles", user.uid);
         setDocumentNonBlocking(roleRef, {
           id: user.uid,
@@ -53,12 +76,9 @@ export default function AdminLoginPage() {
           router.push("/admin");
         }, 1500);
       } else {
-        toast({
-          variant: "destructive",
-          title: "Session Error",
-          description: "Please sign in to your regular Wava account first.",
-        });
-        setLoading(false);
+        // Provision an anonymous session so we have a UID to grant roles to
+        setIsElevating(true);
+        initiateAnonymousSignIn(auth);
       }
     } else {
       toast({
@@ -70,7 +90,7 @@ export default function AdminLoginPage() {
     }
   };
 
-  if (isUserLoading) {
+  if (isUserLoading && !isElevating) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-muted/30">
         <Loader2 className="size-8 animate-spin text-primary" />
@@ -89,25 +109,6 @@ export default function AdminLoginPage() {
           <p className="text-muted-foreground">Database-backed security protocol active</p>
         </div>
 
-        {adminRole && (
-          <Card className="border-none shadow-xl bg-primary text-primary-foreground mb-6">
-            <CardContent className="pt-6 flex items-center justify-between">
-              <span className="text-sm font-bold">Admin session detected</span>
-              <Button variant="secondary" size="sm" onClick={() => router.push("/admin")} className="font-black uppercase">
-                Go to Panel <ArrowRight className="ml-2 size-4" />
-              </Button>
-            </CardContent>
-          </Card>
-        )}
-
-        {!user && (
-          <Card className="border-none shadow-xl bg-yellow-50 mb-4">
-            <CardContent className="pt-6 text-sm text-yellow-800 font-medium">
-              <strong>Action Required:</strong> Please log in to your standard account before authenticating for admin privileges.
-            </CardContent>
-          </Card>
-        )}
-
         <Card className="border-none shadow-xl">
           <CardHeader>
             <CardTitle>System Login</CardTitle>
@@ -123,7 +124,8 @@ export default function AdminLoginPage() {
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Username" 
                   required 
-                  disabled={!user || loading}
+                  disabled={loading}
+                  autoComplete="username"
                 />
               </div>
               <div className="space-y-2">
@@ -135,13 +137,19 @@ export default function AdminLoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required 
-                  disabled={!user || loading}
+                  disabled={loading}
+                  autoComplete="current-password"
                 />
               </div>
             </CardContent>
             <CardFooter>
-              <Button type="submit" className="w-full bg-primary h-12 font-black uppercase" disabled={loading || !user}>
-                {loading ? "Verifying Identity..." : "Authorize Access"}
+              <Button type="submit" className="w-full bg-primary h-12 font-black uppercase" disabled={loading}>
+                {loading ? (
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="size-4 animate-spin" />
+                    <span>Verifying...</span>
+                  </div>
+                ) : "Authorize Access"}
               </Button>
             </CardFooter>
           </form>

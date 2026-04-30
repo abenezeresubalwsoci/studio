@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Navbar } from "@/components/navbar";
@@ -7,13 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Landmark, ArrowUpRight, History, Loader2, Wallet, AlertCircle, CheckCircle2, TrendingUp } from "lucide-react";
+import { Landmark, ArrowUpRight, History, Loader2, Wallet, History as HistoryIcon, TrendingUp, CheckCircle2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useUser, useDoc, useCollection, useMemoFirebase, addDocumentNonBlocking } from "@/firebase";
 import { getFirestore, doc, collection, query, where, orderBy, serverTimestamp } from "firebase/firestore";
 import { useRouter } from "next/navigation";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function WithdrawalsPage() {
   const { user, isUserLoading } = useUser();
@@ -47,12 +47,6 @@ export default function WithdrawalsPage() {
   }, [user]);
 
   const { data: withdrawals, isLoading: isWithdrawalsLoading } = useCollection(withdrawalsQuery);
-
-  const settingsRef = useMemoFirebase(() => {
-    const db = getFirestore();
-    return doc(db, "adminSettings", "global");
-  }, []);
-  const { data: settings } = useDoc(settingsRef);
 
   const handleRequest = (e: React.FormEvent) => {
     e.preventDefault();
@@ -148,26 +142,6 @@ export default function WithdrawalsPage() {
           </Card>
         </header>
 
-        {!userData.isAccountActivated && (
-          <Alert className="bg-primary/5 border-primary/20 rounded-[50px] p-16 border-4 shadow-2xl">
-            <AlertCircle className="size-12 text-primary mb-6" />
-            <AlertTitle className="text-4xl font-black uppercase tracking-tighter mb-4">Integrity Check Required</AlertTitle>
-            <AlertDescription className="text-xl font-medium opacity-80 space-y-8">
-              <p>Your account is currently in a pre-verified state. To unlock high-frequency withdrawals, please complete the initial integrity deposit.</p>
-              <div className="flex flex-wrap gap-8">
-                <div className="bg-white/50 px-8 py-6 rounded-[32px] border-2 border-primary/10">
-                  <span className="text-xs font-black uppercase block opacity-50 tracking-widest mb-1">Activation Fee</span>
-                  <span className="font-black text-3xl text-primary">{settings?.activationDepositAmount || 300} ETB</span>
-                </div>
-                <div className="bg-white/50 px-8 py-6 rounded-[32px] border-2 border-primary/10">
-                  <span className="text-xs font-black uppercase block opacity-50 tracking-widest mb-1">Telebirr Number</span>
-                  <span className="font-black text-3xl text-primary">{settings?.telebirrDepositNumber || "PENDING"}</span>
-                </div>
-              </div>
-            </AlertDescription>
-          </Alert>
-        )}
-
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
           <section className="lg:col-span-5">
             <Card className="border-none shadow-2xl rounded-[60px] overflow-hidden bg-white">
@@ -230,7 +204,7 @@ export default function WithdrawalsPage() {
               <CardHeader className="p-16 border-b flex flex-row items-center justify-between">
                 <div>
                   <CardTitle className="text-4xl font-black flex items-center gap-6 text-primary uppercase italic">
-                    <History className="size-10" /> LOGS
+                    <HistoryIcon className="size-10" /> LOGS
                   </CardTitle>
                   <CardDescription className="text-xl font-medium mt-2 opacity-60">Historical financial audit</CardDescription>
                 </div>

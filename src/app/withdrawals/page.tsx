@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Navbar } from "@/components/navbar";
@@ -12,7 +11,7 @@ import { Landmark, ArrowUpRight, History, Loader2, Wallet, History as HistoryIco
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useUser, useDoc, useCollection, useMemoFirebase, addDocumentNonBlocking } from "@/firebase";
-import { getFirestore, doc, collection, query, where, orderBy, serverTimestamp } from "firebase/firestore";
+import { getFirestore, doc, collection, query, where, orderBy, serverTimestamp, limit } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 
 export default function WithdrawalsPage() {
@@ -42,7 +41,8 @@ export default function WithdrawalsPage() {
     return query(
       collection(db, "withdrawalRequests"), 
       where("userId", "==", user.uid),
-      orderBy("requestDate", "desc")
+      orderBy("requestDate", "desc"),
+      limit(50) // Compliance with list rules
     );
   }, [user]);
 

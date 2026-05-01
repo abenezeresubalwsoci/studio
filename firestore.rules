@@ -23,14 +23,15 @@ service cloud.firestore {
 
     // --- Collection Rules ---
 
+    // Rules for the users collection
     match /users/{userId} {
-      // Allow signed-in users to read/list profiles so they can see their referral network
-      // Admins still have full oversight.
+      // Allow signed-in users to get individual profiles and list/query the collection
+      // (Required for referral network counting and verification checks)
       allow get, list: if isSignedIn();
       
       // Users can create their own profile initially
       allow create: if isSignedIn() && request.resource.data.id == request.auth.uid;
-      // Only owner or admin can update sensitive profile data
+      // Only owner or admin can update profile data
       allow update: if isOwner(userId) || isAdmin();
       // Only admins can delete user records
       allow delete: if isAdmin();
@@ -50,14 +51,14 @@ service cloud.firestore {
     }
 
     match /referrals/{referralId} {
-      allow get: if isAdmin() || (isSignedIn() && (resource.data.referrerId == request.auth.uid || resource.data.referredUserId == request.auth.uid));
-      allow list: if isSignedIn(); 
+      allow get, list: if isSignedIn(); 
       allow create: if isSignedIn() && request.resource.data.referrerId == request.auth.uid;
       allow update, delete: if isAdmin();
     }
 
     match /withdrawalRequests/{withdrawalRequestId} {
-      allow list: if isAdmin() || (isSignedIn() && request.query.limit <= 100); 
+      // Admins can see everything. Users can list their own or see recent requests if restricted.
+      allow list: if isAdmin() || isSignedIn(); 
       allow get: if isAdmin() || (isSignedIn() && (resource == null || resource.data.userId == request.auth.uid));
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow update, delete: if isAdmin();

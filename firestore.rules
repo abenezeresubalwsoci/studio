@@ -65,7 +65,9 @@ service cloud.firestore {
     }
 
     match /adminSettings/{settingId} {
-      allow get, list: if isSignedIn();
+      // Allow public get so landing page and registration can see platform constants
+      allow get: if true;
+      allow list: if isSignedIn();
       allow create, update, delete: if isAdmin();
     }
   }

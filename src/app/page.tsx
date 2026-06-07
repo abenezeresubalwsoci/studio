@@ -190,9 +190,9 @@ function LandingPage() {
             <Zap className="size-4 md:size-5 fill-primary" /> BONUS: 100 ETB PER CONNECTION
           </div>
           
-          <h1 className="text-[15vw] md:text-[160px] font-black tracking-tighter text-primary leading-[0.8] font-headline uppercase italic">
-            GENUINE <br/>
-            <span className="text-accent underline decoration-primary decoration-[12px] md:decoration-[20px] underline-offset-[10px] md:underline-offset-[20px]">WEALTH</span>
+          <h1 className="text-[12vw] md:text-[130px] font-black tracking-tighter text-primary leading-[0.8] font-headline uppercase italic">
+            WELCOME <br/>
+            <span className="text-accent underline decoration-primary decoration-[12px] md:decoration-[20px] underline-offset-[10px] md:underline-offset-[20px]">TO WAVA</span>
           </h1>
           
           <p className="text-xl md:text-3xl text-muted-foreground max-w-4xl mx-auto leading-tight font-medium px-4">
@@ -228,7 +228,6 @@ export default function Home() {
 
   const { data: userData, isLoading: isUserDataLoading } = useDoc(userRef);
 
-  // Use the 4-digit referral code to find users who were referred by this person
   const referralsQuery = useMemoFirebase(() => {
     if (!userData?.referralCode) return null;
     const db = getFirestore();
@@ -252,7 +251,6 @@ export default function Home() {
     );
   }
 
-  // If user is authenticated, we show the dashboard (or a loading state for user data)
   if (user) {
     if (isUserDataLoading) {
       return (
@@ -277,7 +275,6 @@ export default function Home() {
     );
   }
 
-  // If not authenticated, show the landing page
   return (
     <div className="min-h-screen bg-background w-full">
       <Navbar />

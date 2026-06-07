@@ -15,7 +15,8 @@ interface ReferralCardProps {
 export function ReferralCard({ referralCount, referralCode }: ReferralCardProps) {
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
-  const referralLink = `https://wava.app/register?ref=${referralCode}`;
+  // Updated domain to the correct Netlify URL
+  const referralLink = `https://wavaet.netlify.app/register?ref=${referralCode}`;
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(referralLink);

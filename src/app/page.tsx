@@ -213,45 +213,6 @@ function LandingPage() {
         <div className="absolute top-1/4 -left-40 size-[600px] md:size-[900px] bg-primary/10 rounded-full blur-[200px] -z-10" />
         <div className="absolute bottom-1/4 -right-40 size-[600px] md:size-[900px] bg-accent/10 rounded-full blur-[200px] -z-10" />
       </section>
-
-      <section className="w-full py-24 md:py-40 bg-primary text-primary-foreground px-4 md:px-16">
-        <div className="w-full grid lg:grid-cols-2 gap-20 md:gap-40 items-center max-w-7xl mx-auto">
-          <div className="space-y-8 md:space-y-16">
-            <h2 className="text-6xl md:text-9xl font-black leading-[0.8] uppercase italic tracking-tighter">THE <br/>WAVA <br/>CORE</h2>
-            <p className="text-2xl md:text-4xl opacity-90 leading-tight font-medium">
-              We provide the blueprint for financial leverage. Verified, high-frequency connections building the future of asset distribution.
-            </p>
-            <ul className="space-y-8 md:space-y-12">
-              {[
-                "High-velocity commission engine",
-                "Premier network integration",
-                "Military-tier security stack"
-              ].map((item, i) => (
-                <li key={i} className="flex items-center gap-6 md:gap-10 text-xl md:text-2xl font-black italic uppercase tracking-tighter">
-                  <div className="size-10 md:size-12 rounded-2xl bg-accent flex items-center justify-center shadow-xl">
-                    <ShieldCheck className="size-5 md:size-6 text-white" />
-                  </div>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="relative aspect-[3/4] rounded-[60px] md:rounded-[100px] overflow-hidden shadow-2xl group">
-             <Image 
-                src="https://picsum.photos/seed/genuine-hub/1200/1600" 
-                fill 
-                className="object-cover transition-transform duration-1000 group-hover:scale-110" 
-                alt="Growth" 
-                data-ai-hint="business wealth"
-             />
-             <div className="absolute inset-0 bg-gradient-to-t from-primary/90 to-transparent" />
-             <div className="absolute bottom-12 md:bottom-20 left-12 md:left-20 right-12 md:left-20">
-                <div className="text-6xl md:text-8xl font-black uppercase leading-[0.8]">EXECUTE.</div>
-                <div className="text-2xl md:text-3xl font-bold opacity-80 mt-4 underline decoration-accent decoration-[8px] underline-offset-[10px]">NO BOUNDARIES ON GROWTH.</div>
-             </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }
